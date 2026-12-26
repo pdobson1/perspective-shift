@@ -31,8 +31,9 @@ It's one world underneath: put the dragon to sleep and the crane's motor cuts ou
 3. **Pit:** cross stones that only line up from the side.
 4. **Barriers:** each one exists only in some of the stories. Unlocks the watchman, then the Sentinel.
 5. **Broken bridge:** too wide to jump. Only the robot's Blink crosses it.
-6. **The road:** drive a hot hatch (watchman) or a hover car (Sentinel). The hatch grips but needs a road under it. The hover car floats over gaps, but slides, and the checkpoints are shut in its time. A tunnel hides the road from above, so drive that part in Eyes. There is no side view here. A few seconds in, the computer takes the wheel while the title comes up.
-7. **Dragon yard:** the bard's bell, the watchman's lever, then a gate that only opens for a machine.
+6. **The road:** the opening credits. You drive a hot hatch (watchman) or a hover car (Sentinel) for a few seconds, then the computer takes the wheel, the title comes up, and it drives you to the market. Add names to `CREDITS` in `js/game.js` and the drive runs the full length of the road to fit them. There is no side view here.
+7. **Market:** an armorer, a grocer and a tavern. People chatter in all three periods, but only deal with you in the bard's. The armorer gives you a bow for a promise of ten gold. It's a handgun in the present and a phaser in the future. Hit five targets on the range, in Eyes, to open the way on.
+8. **Dragon yard:** the bard's bell, the watchman's lever, then a gate that only opens for a machine.
 
 ## Controls
 
@@ -45,6 +46,8 @@ It's one world underneath: put the dragon to sleep and the crane's motor cuts ou
 | Q | Next witness |
 | F | Blink (robot only) |
 | W, S, A, D when driving | Accelerate, brake, steer |
+| Mouse button or F at the range | Shoot (hold to draw the bow) |
+| Space during the credits | Skip |
 
 Touch devices get an on-screen stick and buttons.
 
@@ -52,7 +55,7 @@ Touch devices get an on-screen stick and buttons.
 
 - `index.html`: the page and on-screen controls
 - `css/style.css`: interface styling, with a palette for each witness
-- `js/game.js`: everything else, in this order: level layout, rendering and materials, scenery for each world, words, switching, acting, input, blink, the road and its cars, simulation, animation, picture
+- `js/game.js`: everything else, in this order: level layout, rendering and materials, scenery for each world, words, switching, acting, input, blink, the road and its cars, the market and the range, simulation, animation, picture
 
 Bard and watchman are drawn at about 240 lines and scaled up with dithering, grain and vertex wobble. The Sentinel's world is drawn at full resolution.
 
@@ -64,4 +67,4 @@ npx playwright install chromium
 npm test
 ```
 
-A scripted player completes every room, and checks that the shortcuts stay shut. To run some rooms only: `npm test -- yard gap`. Rooms are `cell`, `guards`, `pit`, `breath`, `gap`, `road`, `drive`, `title`, `seen` and `yard`.
+A scripted player completes every room, and checks that the shortcuts stay shut. To run some rooms only: `npm test -- yard gap`. Rooms are `cell`, `guards`, `pit`, `breath`, `gap`, `road`, `drive`, `title`, `market`, `seen` and `yard`.

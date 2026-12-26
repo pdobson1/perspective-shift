@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
 <link rel="stylesheet" href="css/style.css"></head><body>
 <canvas id="c" tabindex="0" aria-label="Game view"></canvas>
-<div id="wipe" hidden></div><div id="rec" aria-hidden="true"></div><div id="mph" hidden></div><div id="aim" hidden></div><div id="flash"></div><div id="cut"></div><div id="title"><p>That's not how<br>I remember it</p></div><div id="credit"><b></b><p></p></div><button id="skipc">Skip</button><div id="talk" hidden><b></b><p></p></div>
+<div id="wipe" hidden></div><div id="rec" aria-hidden="true"></div><div id="mph" hidden></div><div id="aim" hidden></div><div id="flash"></div><div id="cut"><p>“And so the stranger came, by a road I can't account for, to a market.”</p></div><div id="title"><p>That's not how<br>I remember it</p></div><div id="credit"><b></b><p></p></div><button id="skipc">Skip</button><div id="talk" hidden><b></b><p></p></div>
 <div id="hud" hidden>
  <div class="top"><div id="say" aria-live="polite"><b></b><p></p></div>
   <div class="tools"><button id="hint">Hint</button><button id="snd">Sound on</button></div></div>
@@ -14,8 +14,7 @@
   <div class="bar" id="bar"><button id="v0"><kbd>1</kbd>Side</button><button id="v1"><kbd>2</kbd>Isometric</button><button id="v2"><kbd>3</kbd>Eyes</button><i id="sep"></i><button id="w0"><kbd>Q</kbd>Bard</button><button id="w1"><kbd>Q</kbd>Watchman</button><button id="w2"><kbd>Q</kbd>Sentinel</button></div></div>
  <div id="stick" class="touch"><span></span></div><button id="jump" class="touch">Jump</button><button id="blink" class="touch" hidden>Blink</button><button id="shoot" class="touch" hidden>Shoot</button>
 </div>
-<div id="intro" class="card"><div><h1>That's not how I remember it</h1>
- <p>The bard remembers a dungeon and a dragon. The watchman remembers a custody block and a crane. They are describing the same escape, and it was yours. To get out, you'll need every version of the story.</p>
+<div id="intro" class="card"><div> <p>The bard remembers a dungeon and a dragon. The watchman remembers a custody block and a crane. They are describing the same escape, and it was yours. To get out, you'll need every version of the story.</p>
  <div class="row"> <button class="go" id="go" disabled>Loading the night…</button><button class="plain" id="ride" disabled>Skip to the road</button><button class="plain" id="shop" disabled>Skip to the market</button><button class="plain" id="skip" disabled>Skip to the dragon</button></div></div></div>
 <div id="tbc" hidden><p>To be continued</p><button class="plain" id="more">Start again</button></div>
 <div id="end" class="card" hidden><div><h1>You reached the gate</h1>

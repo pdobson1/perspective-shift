@@ -456,9 +456,11 @@ HINTS.push(()=>S.deal<2?["Only the bard remembers you stopping here. In the bard
  ()=>["Go back to the left and walk up to the tavern."],()=>["Shoot. It won't stop them."]);
 const NAMES=['The bard','The watchman','The Sentinel'];
 let noteT=0,hintN=0;
-const note=(t,s=5)=>{$('note').textContent=t;$('note').hidden=!t;noteT=s};
+let sayT=0,saidT='';
+/* words never stay long: a few seconds, a little more for longer lines */
+const note=(t,s=5)=>{s=Math.min(s,2.2+t.length/20);$('note').textContent=t;$('note').hidden=!t;noteT=s};
 const hud=()=>{document.documentElement.classList.toggle('watch',S.world===WATCH);document.documentElement.classList.toggle('sent',S.world===SENT);
- $('say').children[0].textContent=amb.mixed?'All three':NAMES[S.world];$('say').children[1].textContent='“'+(amb.mixed?'That\'s not how I remember it.':LINES[S.world][scenePos()])+'”';
+ $('say').children[0].textContent=amb.mixed?'All three':NAMES[S.world];$('say').children[1].textContent='“'+(amb.mixed?'That\'s not how I remember it.':LINES[S.world][scenePos()])+'”';{const t=$('say').textContent;if(t!==saidT){saidT=t;sayT=2.5+t.length/22;$('say').classList.remove('gone')}}
  [0,1,2].forEach(i=>$('v'+i).setAttribute('aria-pressed',S.view===i));[0,1,2].forEach(i=>$('w'+i).setAttribute('aria-pressed',S.world===i));$('aim').hidden=S.view!==EYE||!S.play||S.drive;document.documentElement.classList.toggle('drive',S.drive);$('mph').hidden=!S.drive;$('v0').hidden=S.drive;
  $('v1').hidden=!S.un.iso;$('v2').hidden=!S.un.eye;$('w1').hidden=$('sep').hidden=!S.un.who;$('w0').hidden=!S.un.who||S.drive;$('w2').hidden=!S.un.fut;$('bar').hidden=!S.un.eye};
 const unlock=(k,ids,text)=>{if(S.un[k])return;S.un[k]=true;hud();note(text,14);tone(523,.5,'triangle',.1);tone(784,.9,'triangle',.08);ids.forEach(i=>$(i).classList.add('new'))};
@@ -483,7 +485,7 @@ const goal=()=>{if(Z&&S.view!==EYE)return {H:Z,l:Math.log(Math.tan(.005)),ox:0,o
 let from=null,was=SIDE,vt=1,now=goal(),fy=0,wt=1;
 /* if a switch leaves you inside something, slide to the nearest standing room */
 const unstick=()=>{if(!solids().some(b=>hit(b)))return;const o=P.p.clone();for(let d=.1;d<4;d+=.1)for(const [x,z] of flat()?(S.step>1?[[d,0]]:[[d,0],[-d,0]]):[[-d,0],[d,0],[0,d],[0,-d]]){P.p.set(o.x+x,o.y,o.z+z);if(!solids().some(b=>hit(b))&&under().length)return}P.p.copy(P.safe)};
-const setView=(v,auto)=>{if((cineT>=0||amb.phase)&&!auto)return;if(S.drive&&v===SIDE)return note('Not while you\'re driving. With no depth, there\'s no road ahead.',3);if(!S.play||cutting||v===S.view||(v===EYE&&!S.un.eye)||(v===ISO&&!S.un.iso))return;$('v'+v).classList.remove('new');was=S.view;from={...now,q:now.q.clone()};vt=calm?1:0;if(v===EYE){P.yaw=P.face+Math.PI;P.pitch=-.05}
+const setView=(v,auto)=>{if((cineT>=0||amb.phase)&&!auto)return;if(S.drive&&v===SIDE)return note('Not while you\'re driving. With no depth, there\'s no road ahead.',3);if(!S.play||cutting||v===S.view||(v===EYE&&!S.un.eye)||(v===ISO&&!S.un.iso))return;$('v'+v).classList.remove('new');was=S.view;from={...now,q:now.q.clone()};vt=calm?1:0;vdur=.95;if(v===EYE){P.yaw=P.face+Math.PI;P.pitch=-.05}
  if(v!==EYE&&document.pointerLockElement)document.exitPointerLock();
  S.view=v;if(!S.drive)unstick();
  if(v===EYE&&S.room===0&&!S.key)note(touch?'Drag to look around. Which wall could you never see before?':'Click, then move the mouse to look around (or use the arrow keys). Which wall could you never see before?',9);tone(220+v*90,.25,'triangle',.08,330+v*90);hud()};
@@ -654,7 +656,7 @@ for(let k=0;k<3;k++)box(W[2],.1,.06,9.6,glow(k%2?HOT:AM),71.5,.5+k*.45,0);
 /* ---------- traffic: [start, lane, speed (negative comes towards you), where it stops] ---------- */
 const TRAFFIC=[[95,-2.5,8,250],[185,2.5,-9,60],[212,-2.5,6,250],[330,-2.5,8,396],[385,2.5,-9,292],[478,-2.5,7,555],[545,2.5,-8,430],[590,-2.5,8,672],[665,2.5,-9,565],[832,-2.5,9,930],[905,2.5,-9,812],[918,-2.5,6,955]].map(([s,o,v,end],i)=>{const n=nest(scene,0,0,0),a=nest(n,0,0,0),b=nest(n,0,0,0),c=[0x8f9a8c,0x4a5f7c,0xb8b29c][i%3];
  if(i%3===1){box(a,1.8,1.7,3.2,0xc9c6b4,0,1.2,-.4);box(a,1.75,1,1,0xc9c6b4,0,.8,1.6);box(a,1.6,.6,.1,0x2c3a42,0,1.55,1.24);for(const q of [-1,1]){for(const z of [1.2,-1.4])cyl(a,.36,.36,.24,9,0x18181a,q*.8,.36,z,0,0,Math.PI/2);box(a,.3,.2,.06,glow(0xfff3c8),q*.62,.75,2.12);box(a,.2,.4,.06,glow(0xe02818),q*.75,.9,-2.02)}}else hatch(a,c,false);
- hover(b,[0x8a5cff,0xff8a5c,0x5cc8ff][i%3]);n.scale.setScalar(1.25);return {n,k:[null,a,b],s0:s,s,o,v,end,u:0,go:false}});
+ hover(b,[0x8a5cff,0xff8a5c,0x5cc8ff][i%3]);n.scale.setScalar(1.25);return {n,k:[null,a,b],s0:s,s,o,o0:o,v,end,u:0,go:false}});
 
 /* ---------- behind the wheel ---------- */
 const cabin=nest(scene,0,0,0),cab=[null,nest(cabin,0,0,0),nest(cabin,0,0,0)];let wheel_;
@@ -663,39 +665,43 @@ const cabin=nest(scene,0,0,0),cab=[null,nest(cabin,0,0,0),nest(cabin,0,0,0)];let
  const h=cab[2],m=shell(0x222b50);ball(h,m,0,-.68,-.8,1.1,.26,.4);for(const q of [-1,1]){pill(h,m,.03,1.6,q*1,.1,-.9,.55,0,-q*.35);pill(h,glow(q>0?CY:HOT),.012,.7,q*.42,-.41,-.72,0,0,Math.PI/2);pill(h,shell(0x5a86f0),.035,.18,q*.2,-.42,-.58)}pill(h,m,.02,.4,0,-.47,-.6,0,0,Math.PI/2);ball(h,shell(0xe6e9f6,0x2a3154),0,-.62,-1.9,.7,.16,.9)}
 
 let rs=4,ro=0,rvy=0,falling=false,steer=0,cutting=false,told={},eng=null;
-const cutTo=f=>{if(cutting)return;cutting=true;$('cut').classList.add('on');setTimeout(()=>{f();cutting=false;$('cut').classList.remove('on')},380)};
-const place=s=>{const q=roadAt(s,-2.2);rs=s;ro=-2.2;P.p.copy(q.p);P.v.set(0,0,0);P.yaw=q.h;P.pitch=-.06;P.face=P.yaw+Math.PI;P.stun=.2;falling=false;rvy=0;fy=P.p.y;for(const t of TRAFFIC)if(t.s0>s-10||!t.go){t.s=t.s0;t.u=0;t.go=false}};
+/* long: a slow fade, a line from the bard over black, and a slow fade up on somewhere new */
+let hush=false;
+const cutTo=(f,long)=>{if(cutting)return;const c=$('cut').classList;cutting=true;hush=!!long;c.toggle('long',!!long);c.add('on');setTimeout(()=>{f();cutting=hush=false;c.remove('on')},long?5200:380)};
+const place=s=>{const q=roadAt(s,-2.2);rs=s;ro=-2.2;P.p.copy(q.p);P.v.set(0,0,0);P.yaw=q.h;P.pitch=-.06;P.face=P.yaw+Math.PI;P.stun=.2;falling=false;rvy=0;fy=P.p.y;for(const t of TRAFFIC)if(t.s0>s-10||!t.go){t.s=t.s0;t.u=0;t.go=false;t.ghost=t.shunt=0;t.o=t.o0}};
 const beginDrive=()=>{S.drive=true;told={};driveT=0;carded=false;release();P.safe.set(66.8,0,0);if(S.world===BARD)S.world=oldW=WATCH;if(S.view===SIDE)S.view=ISO;wt=1;vt=1;for(const t of TRAFFIC)t.go=false;place(4);now=goal();hud();
  note(touch?'Steer with the stick. It drives itself forward; pull down to brake.':'W to accelerate, S to brake, A and D to steer.',7)};
 /* the opening credits. A few seconds into the drive the computer takes the wheel for good: the title, then the names, then the market.
-   Add credits as ['Role','Name']. With none, the drive is cut short at the tunnel */
+   Add credits as ['Role','Name']. The road has room for about ten */
 const CREDITS=[];
-const CARD=6.8,EACH=3.6;let driveT=0,cineT=-1,carded=false;
+const CARD=6.8,EACH=3.6;let driveT=0,cineT=-1,carded=false,vdur=.95;
 const cine=on=>{cineT=on?0:-1;const c=document.documentElement.classList;c.toggle('cine',on);c.remove('titled');if(on)c.add('titled');$('credit').classList.remove('on')};
 const autopilot=()=>{let lane=-2.2;for(const t of TRAFFIC)if(t.s>rs-5&&t.s-rs<28)lane=t.o<0?2.5:-2.5;const a=roadAt(rs+9,lane).p,e=Math.atan2(-(a.x-P.p.x),-(a.z-P.p.z))-P.yaw;return Math.max(-1,Math.min(1,-3*Math.atan2(Math.sin(e),Math.cos(e))))};
-const cineStep=(dt,u)=>{if(!carded){if(u>3)driveT+=dt;if(rs>130)carded=true;else if(driveT>4.5){carded=true;note('');cine(true);[98,147,196,294].forEach((f,i)=>tone(f,5,'sawtooth',.045,f*(i%2?1.003:.997)));tone(49,6,'sine',.2,46)}}
+const cineStep=(dt,u)=>{if(!carded){if(u>3||driveT>0)driveT+=dt;if(driveT>9||rs>190){carded=true;note('');cine(true);[98,147,196,294].forEach((f,i)=>tone(f,5,'sawtooth',.045,f*(i%2?1.003:.997)));tone(49,6,'sine',.2,46)}}
  if(cineT<0)return;cineT+=dt;document.documentElement.classList.toggle('titled',cineT<CARD);
  /* it changes story for the same reasons you would */
  const near=(k,a,b)=>rs>k-a&&rs<k+b,w=cineT>2.3&&cineT<4.6||GAPS.some(([a,b])=>rs>a-26&&rs<b+4)?SENT:WATCH;if(S.world!==w)setWorld(w,true);
  const v=near(TUNNEL[0],22,TUNNEL[1]-TUNNEL[0]+4)?EYE:ISO;if(S.view!==v)setView(v,true);
  const c=(cineT-CARD-1)/EACH,n=Math.floor(c),q=c>=0?CREDITS[n]:null,e=$('credit');e.classList.toggle('on',!!q&&c-n<.82);if(q&&e.lastChild.textContent!==q[1]){e.firstChild.textContent=q[0];e.lastChild.textContent=q[1]}
- if(!CREDITS.length&&rs>TUNNEL[0]+16)cutTo(toMarket)};
+ if(rs>ROADEND-65)cutTo(toMarket,true)};
 const skipCine=()=>{if(cineT>=0)cutTo(toMarket)};
 const tell=(k,t,s=6)=>{if(told[k]||cineT>=0)return;told[k]=true;note(t,s)};
 const drive=dt=>{const K_=(a,b)=>keys[a]||keys[b]?1:0,w=S.world,hat=w===WATCH;
  let st=K_('KeyD','ArrowRight')-K_('KeyA','ArrowLeft')+stick.x,gas=touch?(stick.y>.6?-1:1):K_('KeyW','ArrowUp')-K_('KeyS','ArrowDown')-stick.y;st=Math.max(-1,Math.min(1,st));gas=Math.max(-1,Math.min(1,gas));if(cutting)gas=1;
- if(P.stun>0){P.stun-=dt;gas=0}steer+=(st-steer)*Math.min(1,dt*9);
+ if(P.stun>0){P.stun-=dt;gas=0}steer+=(st-steer)*Math.min(1,dt*15);
  const f=V(-Math.sin(P.yaw),0,-Math.cos(P.yaw)),q=V(Math.cos(P.yaw),0,-Math.sin(P.yaw)),v=P.v;let u=v.dot(f),l=v.dot(q);cineStep(dt,u);if(cineT>=0){st=autopilot();gas=u<(cineT<CARD?17:21)?1:0;steer+=(st-steer)*Math.min(1,dt*9)}
  /* the hatch grips and needs a road. The hover car is quicker, floats over anything, and slides */
- const top=hat?23:27,acc=hat?14:12;if(!falling){if(gas>0)u+=acc*gas*dt;else if(gas<0)u=Math.max(-6,u+gas*(u>0?26:9)*dt);u*=Math.exp(-dt*acc/top);l*=Math.exp(-dt*(hat?7.5:1.9));P.yaw-=steer*(hat?1.75:1.9)*Math.max(-1,Math.min(1,u/8))*dt}
+ const top=hat?25:29,acc=hat?19:17;if(!falling){if(gas>0)u+=acc*gas*dt;else if(gas<0)u=Math.max(-6,u+gas*(u>0?26:9)*dt);u*=Math.exp(-dt*acc/top);/* sideways slide turns back into forward speed, so bends don't scrub it off */
+  const l2=l*Math.exp(-dt*(hat?5:2));u=Math.sign(u||1)*Math.sqrt(u*u+(l*l-l2*l2)*.92);l=l2;P.yaw-=steer*(hat?2.3:2.2)*(1-.22*Math.min(1,Math.abs(u)/top))*Math.max(-1,Math.min(1,u/5))*dt}
  v.copy(f).multiplyScalar(u).addScaledVector(q,l);P.p.x+=v.x*dt;P.p.z+=v.z*dt;
  let bi=0,bd=1e9;for(let i=Math.max(0,Math.floor(rs)-10);i<Math.min(PATH.length-1,rs+14);i++){const d=(PATH[i].x-P.p.x)**2+(PATH[i].z-P.p.z)**2;if(d<bd){bd=d;bi=i}}
  const c=PATH[bi],dx=P.p.x-c.x,dz=P.p.z-c.z;rs=Math.max(1,bi-dx*Math.sin(c.h)-dz*Math.cos(c.h));ro=dx*Math.cos(c.h)-dz*Math.sin(c.h);let h=roadAt(rs).h;const fw=V(-Math.sin(h),0,-Math.cos(h)),rt=V(Math.cos(h),0,-Math.sin(h));
  const shove=(ds,d)=>{P.p.addScaledVector(fw,ds).addScaledVector(rt,d);rs+=ds;ro+=d};
  if(rs<3){shove(3-rs,0);if(v.dot(fw)<0)v.set(0,0,0)}
- if(Math.abs(ro)>EDGE){const g=Math.sign(ro),o=v.dot(rt)*g;shove(0,g*EDGE-ro);if(o>0){v.addScaledVector(rt,-g*o*1.25);if(o>3)tone(110,.18,'square',.05,50)}v.multiplyScalar(Math.exp(-dt*.9));let e=h-P.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));P.yaw+=e*Math.min(1,dt*2.2)}
+ if(Math.abs(ro)>EDGE){const g=Math.sign(ro),o=v.dot(rt)*g;shove(0,g*EDGE-ro);if(o>0){v.addScaledVector(rt,-g*o*1.3);if(o>4)tone(110,.18,'square',.05,50)}v.multiplyScalar(Math.exp(-dt*.15));let e=h-P.yaw;e=Math.atan2(Math.sin(e),Math.cos(e));P.yaw+=e*Math.min(1,dt*3.5)}
  for(const t of TRAFFIC){if(!t.go&&t.s0-rs<75&&t.s0>rs-5)t.go=true;const stop=(t.end-t.s)*Math.sign(t.v)<1;t.u+=((t.go&&!stop?t.v:0)-t.u)*Math.min(1,dt*3);t.s+=t.u*dt;
-  const ds=rs-t.s,d=ro-t.o;if(Math.abs(ds)<4.5&&Math.abs(d)<2.1&&!falling){const g=Math.sign(ds)||-1;if(Math.abs(ds)>3.7||Math.abs(d)<1.3){shove(g*(4.55-Math.abs(ds)),0);v.copy(fw).multiplyScalar(g<0?Math.min(t.u*.5,3):Math.max(8,t.u+3)).addScaledVector(rt,(d>=0?1:-1)*3);P.stun=.25;tone(90,.35,'square',.1,40);tell('hit','Traffic keeps left. So should you, mostly.',4)}else shove(0,(d>=0?1:-1)*(2.15-Math.abs(d)))}}
+  const ds=rs-t.s,d=ro-t.o;t.ghost=Math.max(0,(t.ghost||0)-dt);t.o+=((t.shunt||0)+t.o0-t.o)*Math.min(1,dt*6);t.n.rotation.z=0;if(Math.abs(ds)<4.5&&Math.abs(d)<2.1&&!falling&&!t.ghost){const g=Math.sign(ds)||-1;if(Math.abs(ds)>3.7||Math.abs(d)<1.3){/* a shunt: they get knocked aside, you lose a little pace and carry on */
+   const k=Math.max(0,v.dot(fw)),q=Math.abs(d)>.4?Math.sign(d):-Math.sign(t.o0);t.ghost=1.1;t.shunt=-q*1.7;t.u=t.v>0?Math.max(t.u,k*.8):0;v.copy(fw).multiplyScalar(g<0?k*.72:k+2).addScaledVector(rt,q*3.5);tone(90,.35,'square',.1,40);tell('hit','Traffic keeps left. So should you, mostly.',4)}else shove(0,(d>=0?1:-1)*(2.15-Math.abs(d)))}}
  if(!hat)for(const g of GATES)if(rs>g-2.5&&rs<g+1.5){const b=rs<g;shove(b?g-2.52-rs:g+1.52-rs,0);const o=v.dot(fw);if(b?o>0:o<0){if(Math.abs(o)>3)tone(700,.3,'sawtooth',.06,120);v.multiplyScalar(-.2)}note('This checkpoint is sealed in the Sentinel\'s time. In the watchman\'s, somebody left it open. '+by('Q','Watchman')+'.',5)}
  const y=roadAt(rs).p.y,g=inGap(rs);
  if(hat&&g&&rs>g[0]+1&&rs<g[1]-1)falling=true;
@@ -708,9 +714,9 @@ const drive=dt=>{const K_=(a,b)=>keys[a]||keys[b]?1:0,w=S.world,hat=w===WATCH;
  if(rs>TUNNEL[1]+6&&S.view===EYE)tell('out','Clear of the tunnel. '+by('2','Isometric')+' to see the bends coming.',4);
  if(rs>ROADEND)cutTo(toMarket);
  for(const k of cars_[1].wheels){k.sp.rotation.x+=u*dt/.31;if(k.front)k.k.rotation.y=-steer*.42}};
-const driveFx=dt=>{const on=S.drive&&S.play;for(const w of [1,2])roadG[w].visible=!!S.drive;
+const driveFx=dt=>{const on=S.drive&&S.play&&!hush;for(const w of [1,2])roadG[w].visible=!!S.drive;
  if(ac&&!eng){const o=ac.createOscillator(),o2=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();l.type='lowpass';g.gain.value=0;o.connect(l);o2.connect(l);l.connect(g).connect(ac.destination);o.start();o2.start();eng={o,o2,l,g}}
- const u=Math.hypot(P.v.x,P.v.z);if(eng){const t=ac.currentTime,h=S.world===WATCH,gear=Math.min(3,Math.floor(u/6)),rev=(u-gear*6)/6+gear*.16;eng.g.gain.setTargetAtTime(on&&!mute?(h?.045:.03):0,t,.06);if(on){eng.o.type=h?'sawtooth':'triangle';eng.o2.type=h?'square':'sine';const f=h?48+rev*62:120+u*9;eng.o.frequency.setTargetAtTime(f,t,.05);eng.o2.frequency.setTargetAtTime(h?f/2:f*1.505,t,.05);eng.l.frequency.setTargetAtTime(h?320+rev*520:1400,t,.05)}}
+ const u=Math.hypot(P.v.x,P.v.z);if(eng){const t=ac.currentTime,h=S.world===WATCH,gear=Math.min(3,Math.floor(u/6)),rev=(u-gear*6)/6+gear*.16;eng.g.gain.setTargetAtTime(on&&!mute?(h?.045:.03):0,t,hush?.7:.06);if(on){eng.o.type=h?'sawtooth':'triangle';eng.o2.type=h?'square':'sine';const f=h?48+rev*62:120+u*9;eng.o.frequency.setTargetAtTime(f,t,.05);eng.o2.frequency.setTargetAtTime(h?f/2:f*1.505,t,.05);eng.l.frequency.setTargetAtTime(h?320+rev*520:1400,t,.05)}}
  if(!S.drive)return;const tilt=Math.min(1,u/14);carG.position.copy(P.p);carG.scale.setScalar(1.25);carG.rotation.set(0,P.yaw+Math.PI,0);const a=cars_[S.world].g;a.rotation.z=S.world===SENT?steer*.3*tilt:-steer*.05*tilt;a.rotation.x=-Math.atan(roadAt(rs+1).p.y-roadAt(rs-1).p.y)/2+(falling?.5:0);if(S.world===SENT&&!calm)a.position.y=.32+Math.sin(clock*3)*.05;
  for(const t of TRAFFIC){const q=roadAt(t.s,t.o);t.n.visible=Math.abs(t.s-rs)<130;t.n.position.copy(q.p);t.n.rotation.y=q.h+(t.v>0?Math.PI:0)}
  wheel_.rotation.z=-steer*1.3;const m=Math.round(Math.abs(u)*3.4)+' mph';if($('mph').textContent!==m)$('mph').textContent=m};
@@ -797,7 +803,7 @@ const deal=()=>{if(S.deal===0){S.deal=1;tone(330,.3,'triangle',.08);return note(
  note('“Ten gold. I\'ve a long memory, stranger, and I tell everyone the same story.”',6)};
 
 /* ---------- the weapon: a bow, a handgun or a phaser, depending on who's telling it ---------- */
-const armed=()=>S.play&&S.mkt&&S.view===EYE&&amb.phase===2||S.play&&S.mkt&&S.deal>1&&S.view===EYE&&!amb.phase&&P.p.x>431&&P.p.x<438.2;
+const armed=()=>S.play&&S.mkt&&S.view===EYE&&amb.phase===2||S.play&&S.mkt&&S.deal>1&&S.view===EYE&&!amb.phase&&(S.marks<5||rangeT>0)&&P.p.x>431&&P.p.x<438.2;
 const gunG=nest(scene,0,0,0),guns=[nest(gunG,.2,-.12,-.62),nest(gunG,.17,-.15,-.5),nest(gunG,.2,-.2,-.5)];let nock,cord,flash_;
 {const b=guns[0];b.rotation.z=-.3;const arc=add(b,new T.TorusGeometry(.42,.014,5,16,2.3),0x8a5a2e);arc.rotation.set(0,Math.PI/2,0);arc.rotation.order='YXZ';arc.rotation.set(0,Math.PI/2,-1.15);arc.position.z=.2;box(b,.04,.14,.05,0x3a2a1c,0,0,-.22);box(b,.08,.1,.09,0xd9a27a,.01,-.02,-.2);box(b,.09,.09,.34,0x5a4a34,.05,-.09,-.02,-.3);
  cord=new T.Line(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,.383,.03,0,0,.03,0,-.383,.03],3)),new T.LineBasicMaterial({color:0xe8e0cc}));cord.frustumCulled=false;b.add(cord);nock=nest(b,0,.03,.03);box(nock,.014,.014,.62,0xc9b27a,0,0,-.3);cone(nock,.02,.07,4,0xb8bcc0,0,0,-.64,-Math.PI/2);box(nock,.05,.004,.1,0xe8e0cc,0,0,-.03);box(nock,.08,.08,.08,0xd9a27a,.02,-.03,.03);
@@ -809,23 +815,24 @@ const MARKS=[[444,1.3,-2.6,0],[447.5,1.7,.6,0],[450.5,1.3,-4.6,0],[453,1.9,-1.6,
  return {n,k,c,x,y,z,r,down:0,hit:false,fall:0}});
 const shots=[...Array(14)].map(()=>{const n=nest(scene,0,-50,0),c=[0,1,2].map(()=>nest(n,0,0,0));box(c[0],.03,.03,.7,0xc9b27a,0,0,-.3);box(c[0],.12,.01,.14,0xe8e0cc,0,0,-.58);cone(c[0],.04,.12,4,0xb8bcc0,0,0,.08,Math.PI/2);ball(c[1],glow(0x0a0a0a),0,0,0,.05,.05,.05);halo(c[2],HOT,.5,.5,0,0,0,0,Math.PI/2,.9);return {n,c,kind:0,v:V(),fly:false,life:0,on:null}});
 const beam=add(scene,new T.CylinderGeometry(.03,.03,1,6),new T.MeshBasicMaterial({color:HOT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
-let draw_=-1,shotN=0,kick=0,beamA=0,shotCool=0;
+let rangeT=0,draw_=-1,shotN=0,kick=0,beamA=0,shotCool=0;
 const strike=(m,p)=>{if(m.foe)return struck(m);if(m.down>0)return;m.down=3;tone([420,1500,900][S.world],.25,'triangle',.12,[180,1100,1800][S.world]);if(!m.hit){m.hit=true;S.marks=MARKS.filter(q=>q.hit).length;
- note(S.marks>4?'All five. Time for a drink: the tavern is back to the left.':S.marks+' of 5.',S.marks>4?10:3);if(S.marks>4){hintN=0;hud();chime()}}};
+ note(S.marks>4?'All five!':S.marks+' of 5.',S.marks>4?10:3);if(S.marks>4){rangeT=1.5;hintN=0;chime()}}};
 /* where a straight path from a, along d, first meets a target or the bank */
 const trace=(a,d,max)=>{if(amb.phase===2)return traceFoes(a,d,max);let best=null;if(d.x>.001)for(const m of [...MARKS,null]){const x=m?m.n.position.x-.1:459.95,t=(x-a.x)/d.x;if(t<0||t>max||best&&t>best.t)continue;const p=a.clone().addScaledVector(d,t);if(m?m.down<=0&&Math.hypot(p.y-m.y,p.z-m.n.position.z)<.64:p.y<4.4&&p.y>0&&p.z<2.4&&p.z>-6)best={t,p,m}}if(d.y<0){const t=-a.y/d.y;if(t<=max&&(!best||t<best.t))best={t,p:a.clone().addScaledVector(d,t),m:null}}return best};
-const fireDown=()=>{if(!armed()){if(S.play&&S.mkt&&S.deal>1&&S.view===EYE)note('Not in the market. The range is past the tavern.',3);return}if(shotCool>0)return;if(S.world===BARD){draw_=0;tone(90,.4,'triangle',.05,150);return}
+const fireDown=()=>{if(!armed()){if(S.play&&S.mkt&&S.deal>1&&S.marks<5&&S.view===EYE)note('Not in the market. The range is past the tavern.',3);return}if(shotCool>0)return;if(S.world===BARD){draw_=0;tone(90,.4,'triangle',.05,150);return}
  const a=cam.position.clone(),d=V(0,0,-1).applyQuaternion(cam.quaternion),h=trace(a,d,80),s=shots[shotN++%shots.length];kick=1;if(h){s.kind=S.world;s.fly=false;s.life=8;s.n.position.copy(h.p).x-=.03;s.on=h.m;if(h.m){strike(h.m,h.p);if(h.m.foe)s.life=.12}}
  if(S.world===WATCH){shotCool=.22;tone(210,.2,'sawtooth',.22,38);tone(1400,.05,'square',.12,300)}else{shotCool=.38;beamA=1;const m=guns[2].localToWorld(V(0,.05,-.34)),e=h?h.p:a.addScaledVector(d,60),l=e.clone().sub(m);beam.position.copy(m).add(e).multiplyScalar(.5);beam.scale.y=l.length();beam.quaternion.setFromUnitVectors(V(0,1,0),l.normalize());tone(1900,.35,'sawtooth',.06,240);tone(900,.3,'sine',.09,1700)}};
 const fireUp=()=>{if(draw_<0)return;const pw=Math.min(1,.35+draw_*1.1);draw_=-1;if(!armed()||S.world!==BARD)return;const s=shots[shotN++%shots.length];s.kind=0;s.fly=true;s.life=20;s.on=null;s.n.position.copy(cam.position).add(V(.06,-.05,-.4).applyQuaternion(cam.quaternion));s.v.copy(V(0,.015,-1).applyQuaternion(cam.quaternion)).multiplyScalar(36*pw);shotCool=.35;kick=.5;tone(160,.18,'triangle',.18,70);tone(600,.07,'square',.03,200)};
-const marketFx=dt=>{for(const n of mkG)n.visible=S.mkt;chatter(dt);ambFx(dt);const a=armed();gunG.visible=a;beam.visible=beamA>0&&a;beamA=Math.max(0,beamA-dt*5);beam.material.opacity=beamA;$('shoot').hidden=!a;if(!S.mkt){for(const m of MARKS)m.n.visible=false;for(const s of shots)s.n.visible=false;return}
+const marketFx=dt=>{for(const n of mkG)n.visible=S.mkt;chatter(dt);ambFx(dt);const a=armed();gunG.visible=a;beam.visible=beamA>0&&a;beamA=Math.max(0,beamA-dt*5);beam.material.opacity=beamA;$('shoot').hidden=!a;$('jump').hidden=a;
+ if(rangeT>0&&S.mkt&&(rangeT-=dt)<=0){draw_=-1;for(const m of MARKS)m.down=1e9;P.face=-Math.PI/2;if(S.view!==ISO)setView(ISO,true);hud();note('Time for a drink. The tavern is back to the left.',6)}if(!S.mkt){for(const m of MARKS)m.n.visible=false;for(const s of shots)s.n.visible=false;return}
  shotCool=Math.max(0,shotCool-dt);kick*=Math.exp(-dt*11);if(draw_>=0){draw_+=dt;if(!a||S.world!==BARD)draw_=-1}
  for(const [i,f] of FOLK.entries())for(const k of f.k){k.rotation.y=Math.sin(clock*.7+i*2)*.22;k.position.y=Math.abs(Math.sin(clock*1.3+i))*.02}
  for(const m of MARKS){m.n.visible=true;m.down=Math.max(0,m.down-dt);m.fall+=((m.down>.3?1:0)-m.fall)*Math.min(1,dt*(m.down>.3?14:5));m.k.rotation.z=-m.fall*1.45;m.n.position.z=m.z+(m.r?Math.sin(gt*.9+m.x)*m.r:0)}
  for(const s of shots){s.life-=dt;s.n.visible=s.life>0&&!(s.on&&s.on.down>0);if(!s.fly||s.life<=0)continue;const d=s.v.clone().multiplyScalar(dt);const h=trace(s.n.position,d,1);if(h){s.fly=false;s.n.position.copy(h.p);s.on=h.m;if(h.m){strike(h.m,h.p);if(h.m.foe)s.life=.05}else tone(120,.1,'triangle',.06,60)}else{s.n.position.add(d);s.v.y-=7*dt}s.n.quaternion.setFromUnitVectors(V(0,0,1),s.v.clone().normalize())}
  if(a){gunG.position.copy(cam.position);gunG.quaternion.copy(cam.quaternion);const q=draw_<0?0:Math.min(1,draw_*1.6),b=guns[0],c=cord.geometry.attributes.position,z=.03+q*.3;c.setZ(1,z);c.needsUpdate=true;nock.position.z=z;nock.visible=shotCool<=.05;b.position.x=.2-q*.09;b.rotation.z=-.3+q*.12;
   for(const i of [1,2]){guns[i].position.z=-.5+kick*(i===1?.09:.04);guns[i].rotation.x=kick*(i===1?.3:.1)}flash_.visible=S.world===WATCH&&kick>.6}};
-const toMarket=()=>{S.drive=false;S.mkt=true;S.far=true;cine(false);release();S.world=oldW=BARD;S.view=ISO;wt=1;vt=1;P.p.set(403,0,1);P.v.set(0,0,0);P.safe.copy(P.p);P.face=Math.PI/2;P.yaw=-Math.PI/2;P.pitch=0;P.stun=.2;fy=0;now=goal();hintN=0;hud();note('A market, on the road to the wyrm. The armorer is the first stall along.',8)};
+const toMarket=()=>{S.drive=false;S.mkt=true;S.far=true;cine(false);release();S.world=oldW=BARD;S.view=ISO;wt=1;vt=1;P.p.set(403,0,1);P.v.set(0,0,0);P.safe.copy(P.p);P.face=Math.PI/2;P.yaw=-Math.PI/2;P.pitch=0;P.stun=.2;fy=0;now=goal();saidT='';hintN=0;hud();if(!calm){from={...now,H:now.H*2.1,ox:now.ox+9,oz:now.oz-5,q:now.q.clone()};vt=0;vdur=4.5}note('The armorer is the first stall along.',6)};
 
 /* ---------- the ambush ----------
    After the range you go for a drink. phase 1: at the bar, somebody warns you. 2: they come, and the stories start to tear.
@@ -965,7 +972,7 @@ if(breathOn){scene.updateMatrixWorld();const h=head.localToWorld(V(0,0,.9)),e=V(
  beams.forEach((g,i)=>g.rotation.z=Math.sin(t*.25+i*2)*.5);rotor.forEach((g,i)=>g.rotation.y=t*(2+awake*9)*(i?1:-1));core.rotation.set(t,t*1.3,0);core.position.y=.95+Math.sin(t*2)*.08;
  eneck.forEach((g,i)=>{g.position.copy(neck[i].position);g.quaternion.copy(neck[i].quaternion)});ehead.position.copy(head.position);ehead.quaternion.copy(head.quaternion);lens.scale.set(1,Math.max(.2,awake),1);field.forEach((m,i)=>{m.scale.z=Math.max(.001,1-open);m.visible=open<.97&&(calm||Math.sin(t*17+i*4)>-.9)});
 };
-const camera=dt=>{const g=goal();vt=Math.min(1,vt+dt/.95);const e=ease(vt);
+const camera=dt=>{const g=goal();vt=Math.min(1,vt+dt/vdur);const e=ease(vt);
  now=vt<1&&from?{H:from.H+(g.H-from.H)*e,l:from.l+(g.l-from.l)*e,ox:from.ox+(g.ox-from.ox)*e,oy:from.oy+(g.oy-from.oy)*e,oz:from.oz+(g.oz-from.oz)*e,q:from.q.clone().slerp(g.q,e)}:g;
  fy=S.view===EYE&&vt>=1?P.p.y:fy+(P.p.y-fy)*Math.min(1,dt*9);
  const tan=Math.exp(now.l),d=now.H/2/tan;cam.aspect=aspect();cam.fov=2*Math.atan(tan)*180/Math.PI;cam.quaternion.copy(now.q);
@@ -1003,13 +1010,13 @@ const draw=dt=>{wt=Math.min(1,wt+dt/.7);const w=innerWidth,h=innerHeight,x=Math.
 const size=()=>{R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight,false);const k=248/Math.min(innerWidth,innerHeight),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);RT.setSize(w,h);GU.res.value.set(w,h);U.uSnap.value.set(w/2,h/2)};addEventListener('resize',size);size();
 let last=0;
 for(const w of W)w.updateMatrixWorld(true);
-const frame=ms=>{let dt=Math.min(.1,(ms-last)/1000||0);last=ms;if(S.play){let r=dt;while(r>0){const q=Math.min(r,1/60);if(S.play)step(q);r-=q}look();if(noteT>0&&(noteT-=dt)<=0)$('note').hidden=true}
+const frame=ms=>{let dt=Math.min(.1,(ms-last)/1000||0);last=ms;if(S.play){let r=dt;while(r>0){const q=Math.min(r,1/60);if(S.play)step(q);r-=q}look();if(noteT>0&&(noteT-=dt)<=0)$('note').hidden=true;if(sayT>0&&!cutting&&(sayT-=dt)<=0)$('say').classList.add('gone')}
  animate(dt);camera(dt);draw(dt);requestAnimationFrame(frame)};
 
 /* ---------- start, restart, keep place across updates ---------- */
 const begin=()=>{$('intro').hidden=true;$('end').hidden=true;$('hud').hidden=false;S.play=true;hud();cv.focus()};
 /* put the player at the start of any room with what they would have by then */
-const load=(n,o={})=>{Object.assign(S,{view:n===1?ISO:SIDE,world:BARD,room:n,step:0,key:n>0,un:{eye:n>0,iso:n>0,who:n>3,fut:n>3,blink:n>4},won:false,drive:false,far:false,mkt:false,deal:0,debt:0,marks:0},o);P.p.set(START[n],0,0);if(S.step>1)P.p.x=88.5;P.safe.copy(P.p);P.v.set(0,0,0);P.face=Math.PI/2;P.stun=0;turned=S.step>1;swing=-1;hintN=0;fy=0;vt=1;wt=1;gt=0;falling=false;cine(false);S.mkt||($('talk').hidden=true);MARKS.forEach((m,i)=>{m.hit=i<S.marks;m.down=0});talker=null;ambReset();sideness=S.view===SIDE?1:0;now=goal();document.querySelectorAll('.new').forEach(b=>b.classList.remove('new'));note('');drawPanel();begin()};
+const load=(n,o={})=>{Object.assign(S,{view:n===1?ISO:SIDE,world:BARD,room:n,step:0,key:n>0,un:{eye:n>0,iso:n>0,who:n>3,fut:n>3,blink:n>4},won:false,drive:false,far:false,mkt:false,deal:0,debt:0,marks:0},o);P.p.set(START[n],0,0);if(S.step>1)P.p.x=88.5;P.safe.copy(P.p);P.v.set(0,0,0);P.face=Math.PI/2;P.stun=0;turned=S.step>1;swing=-1;hintN=0;fy=0;vt=1;wt=1;gt=0;saidT='';falling=false;cine(false);S.mkt||($('talk').hidden=true);rangeT=0;MARKS.forEach((m,i)=>{m.hit=i<S.marks;m.down=S.marks>4?1e9:0});talker=null;ambReset();sideness=S.view===SIDE?1:0;now=goal();document.querySelectorAll('.new').forEach(b=>b.classList.remove('new'));note('');drawPanel();begin()};
 const sound=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(_){}};
 $('go').addEventListener('click',()=>{sound();load(0);note(touch?'Move with the stick. Tap Jump to clear the log.':'Move with A and D. Jump the log with Space.',9)});
 $('skip').addEventListener('click',()=>{sound();load(5)});
@@ -1021,5 +1028,5 @@ const start=d=>{drawPanel();P.p.set(87.9,0,0);now=goal();sideness=1;      // the
  $('go').disabled=$('skip').disabled=$('ride').disabled=$('shop').disabled=false;$('go').textContent='Begin';if(d&&d.on&&d.un){const old=!d.v&&d.room===4;load(old?5:d.room,{far:!!d.far,mkt:!!d.mkt,deal:d.deal||0,debt:d.debt||0,marks:d.marks||0,view:d.view,world:d.world,step:d.step,key:d.key,un:{...d.un,iso:d.un.iso||d.key,fut:d.un.fut||d.room>3,blink:d.un.blink||old}});if(!old)P.p.fromArray(d.p);P.safe.copy(P.p);unstick()}requestAnimationFrame(frame)};
 window.claude?.hot?.snapshot?.(()=>({v:2,far:S.far,mkt:S.mkt,deal:S.deal,debt:S.debt,marks:S.marks,on:S.play,view:S.view,world:S.world,room:S.room,step:S.step,key:S.key,un:S.un,p:P.safe.toArray()}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-window.__game={market:{amb,FOES,MARKS,shots,FOLK,enter:toMarket,armed},road:{get s(){return rs},set s(v){place(v)},get o(){return ro},get falling(){return falling},get card(){return cineT},at:roadAt,TRAFFIC,GAPS,GATES,TUNNEL},R,get now(){return now},set zoom(z){Z=z},S,P,cam,head,D,J,E,R,load,GUARDS,lane,LANE,get turned(){return turned}};
+window.__game={market:{amb,FOES,MARKS,shots,FOLK,enter:toMarket,armed},road:{get s(){return rs},set s(v){carded=true;place(v)},get o(){return ro},get falling(){return falling},get card(){return cineT},at:roadAt,TRAFFIC,GAPS,GATES,TUNNEL},R,get now(){return now},set zoom(z){Z=z},S,P,cam,head,D,J,E,R,load,GUARDS,lane,LANE,get turned(){return turned}};
 }

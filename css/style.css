@@ -30,6 +30,16 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 .bar .new{background:var(--hot);color:#fff;animation:pulse .7s ease-in-out infinite alternate}
 @keyframes pulse{to{box-shadow:0 0 0 7px #fff8}}
 #flash{position:fixed;inset:0;background:#b3202c;opacity:0;pointer-events:none}#flash.go2{animation:fl .5s}
+#cut{position:fixed;inset:0;background:#050507;opacity:0;pointer-events:none;transition:opacity .3s}#cut.on{opacity:1}
+#title{position:fixed;inset:0;display:grid;place-items:start center;padding-top:15vh;text-align:center;pointer-events:none;visibility:hidden;opacity:0;transition:opacity .5s,visibility 0s .5s}
+#title::before,#title::after{content:"";position:fixed;left:0;right:0;height:11vh;background:#050507;transition:transform .6s}#title::before{top:0;transform:translateY(-100%)}#title::after{bottom:0;transform:translateY(100%)}
+#title p{margin:0;padding:0 16px;font:700 clamp(44px,11vw,150px)/1 "Shippori Mincho",Georgia,serif;letter-spacing:-.01em;color:#fff6dc;text-shadow:.03em 0 #c2281ecc,-.03em 0 #2f8f9acc,0 .06em .3em #000c}
+.sent #title p{color:#eafcff;text-shadow:0 0 .12em #35e6ff,0 0 .5em #ff2e88,0 .06em .3em #000c}
+.titled #title{visibility:visible;opacity:1;transition:opacity .5s}.titled #title::before,.titled #title::after{transform:none}
+#hud,#rec,#mph{transition:opacity .4s}.titled #hud,.titled #rec,.titled #mph{opacity:0}.titled #hud *{pointer-events:none}
+@media(max-width:620px){.drive #note{position:fixed;top:216px;left:16px;right:16px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){#title,#title::before,#title::after{transition:none}}
+#mph{position:fixed;right:18px;top:122px;font-size:30px;font-weight:700;line-height:1;color:#fff;text-shadow:0 2px 0 #000a;font-variant-numeric:tabular-nums;pointer-events:none}.drive #jump{display:none}@media(max-width:620px){#mph{top:176px}}
 @keyframes fl{from{opacity:.65}}
 .row{display:flex;flex-wrap:wrap;gap:12px}.plain{background:#d9cfb9;color:#1d1a1c;padding:0 22px;border-radius:3px;min-height:52px}
 @media(prefers-reduced-motion:reduce){.bar .new,#flash.go2{animation:none}}

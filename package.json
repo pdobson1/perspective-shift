@@ -2,7 +2,7 @@
   "name": "perspective-shift",
   "version": "0.1.0",
   "private": true,
-  "description": "Dragon, Crane: an adventure where you change perspective and whose story you're in",
+  "description": "That's not how I remember it: an adventure where you change perspective and whose story you're in",
   "scripts": {
     "test": "node tests/playthrough.js"
   },

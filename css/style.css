@@ -30,6 +30,8 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #aim{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid #fff;outline:1px solid #0008;border-radius:50%;pointer-events:none}
 .bar .new{background:var(--hot);color:#fff;animation:pulse .7s ease-in-out infinite alternate}
 #aim.hit{animation:hit .35s}@keyframes hit{from{transform:scale(3.2);border-color:#ffd257}}
+#pack{position:fixed;right:16px;top:122px;margin:0;padding:0;list-style:none;display:flex;gap:6px;pointer-events:none}#pack li{min-width:62px;padding:6px 7px 5px;border-radius:3px;background:#0b0b0e8c;color:#f7f0de;font-size:12px;font-weight:700;line-height:1.2;text-align:center;text-shadow:0 1px 3px #000}
+#pack svg{display:block;width:30px;height:30px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#pack .got{animation:got .7s}@keyframes got{from{transform:scale(1.5);background:#ffd257aa}}.drive #pack{display:none}@media(max-width:620px){#pack{top:168px}#pack li{min-width:54px}#pack svg{width:24px;height:24px}}@media(prefers-reduced-motion:reduce){#pack .got{animation:none}}
 @keyframes pulse{to{box-shadow:0 0 0 7px #fff8}}
 #flash{position:fixed;inset:0;background:#b3202c;opacity:0;pointer-events:none}#flash.go2{animation:fl .5s}
 #cut{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#050507;opacity:0;pointer-events:none;transition:opacity .3s}#cut.on{opacity:1}#cut.long{transition-duration:1.8s}

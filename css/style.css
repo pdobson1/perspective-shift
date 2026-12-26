@@ -40,6 +40,9 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #credit{position:fixed;left:7vw;bottom:19vh;color:#fff6dc;text-shadow:0 2px 6px #000;opacity:0;transition:opacity .5s;pointer-events:none}#credit.on{opacity:1}#credit b{font-size:16px}#credit p{margin:0;font:700 clamp(28px,4vw,48px)/1.1 "Shippori Mincho",Georgia,serif}
 #skipc{position:fixed;right:18px;bottom:calc(5.5vh - 22px);color:#e9e0cb;padding:0 16px;display:none}.cine #skipc{display:block}
 #talk{position:fixed;background:var(--paper);color:var(--ink);padding:7px 13px 9px;border-radius:3px;max-width:min(280px,70vw);pointer-events:none}#talk b{font-size:13px;color:var(--hot)}#talk p{margin:0;font-size:15px;line-height:1.3}.sent #talk{box-shadow:0 0 0 1px #35e6ff66}
+#tbc{position:fixed;inset:0;background:#000;color:#fff6dc;display:grid;place-content:center;justify-items:center;gap:36px;text-align:center}#tbc p{margin:0;font:700 clamp(36px,7vw,84px)/1.1 "Shippori Mincho",Georgia,serif;animation:rise 1.6s .7s both}#tbc button{background:none;color:#a89f8a;animation:rise 1s 3s both}@keyframes rise{from{opacity:0}}@media(prefers-reduced-motion:reduce){#tbc p,#tbc button{animation:none}}
+.blow #hud,.blow #rec,.blow #aim{opacity:0}
+.amb .bar,.amb #hint,.amb #jump,.amb #stick{display:none}
 #shoot{right:112px;width:80px;height:80px;border-radius:50%;background:var(--hot);color:#fff;touch-action:none}.sent #shoot{color:#14061a}
 @media(max-width:620px){.drive #note{position:fixed;top:216px;left:16px;right:16px;margin:0 auto}}
 @media(prefers-reduced-motion:reduce){#title p,#credit,#title::before,#title::after{transition:none}}

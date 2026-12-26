@@ -433,7 +433,7 @@ const LINES=[["They put the stranger in a cell with no way out.","Three guards w
   "There was no dragon. That crane was shorting its rails all night.","The motor cut out about two. I never heard any bell.","Then the jib swung round by itself. Wind, I thought.","That gate was padlocked. I checked it myself."],
  ["Holding unit nine. It had been powered down for three centuries.","Three enforcers on patrol. Not one of them logged an escape.","The maintenance shaft was dark. The machine did not hesitate.","That door reads hands, not faces. It read this one.","The machine was on this side. Then it was on the other.",
   "A dragon-class gantry held the dock, and swept it with lasers.","It obeyed a tone older than my records.","The gantry turned. The machine walked across it in the rain.","The gate asked for a machine, and one was standing there."]];
-const scenePos=()=>S.mkt?11:S.drive?10:S.room===4&&S.far?9:S.room<5?S.room:5+S.step;
+const scenePos=()=>S.mkt?(amb.phase===2?13:S.marks>4?12:11):S.drive?10:S.room===4&&S.far?9:S.room<5?S.room:5+S.step;
 const HINTS=[()=>!S.un.eye?["Walk right with D or the right arrow. Jump the log with Space, then try the door."]:S.key?["The door is open. In Isometric, walk down and to the right to go through it."]:["From the side, one wall of this room is always missing. Go into Eyes, turn round and look at it.","The key is on the wall near the door, opposite the bed. Walk up to it and press E."],
  ()=>["In Isometric you can move in every direction. Wait for a guard to pass, then walk around behind them."],
  ()=>["In Isometric these stones are too far apart to jump. What happens to that distance when you look from the side?"],
@@ -449,12 +449,16 @@ LINES[2].push("One hover car left the depot that night, with no driver on record
 HINTS.push(()=>["The way on is blocked, so take the road. Only the watchman and the Sentinel remember anything you could drive.","From the side you can only ever stand in front of a car. Use Isometric or Eyes, walk up to it and press E."],
  ()=>["The hatchback grips the road but needs one. The hover car floats over gaps, but it slides, and the checkpoints are shut in its time.","Isometric shows you the bends and the gaps. Eyes shows you what's inside the tunnel."]);
 LINES[0].push("At the market the stranger took a bow, and gave a promise for it: ten gold.");LINES[1].push("They'll have bought that gun at the market. Nobody there saw a thing.");LINES[2].push("A phaser was signed out that night. The payment is still outstanding.");
-HINTS.push(()=>S.deal<2?["Only the bard remembers you stopping here. In the bard's story, walk up to the armorer's stall and press E.","No gold? The armorer will take a promise. Talk to them again."]:S.marks<5?["The range is to the right, past the tavern. Stand at the rope, switch to Eyes and shoot all five targets.","Bow: hold the mouse button or F to draw, then let go. The handgun and the phaser fire straight away. Two of the targets move."]:["The gate by the range is open. Go right, along the path beside the rope."]);
+LINES[0].push("Shooting is thirsty work. So the stranger went to the tavern for a drink.","Then the knights came, with sword and shield, and the stranger stood alone.");
+LINES[1].push("And then they went to the pub! Bold as you like. For a drink!","It was the police that came. Riot shields, batons, the lot.");
+LINES[2].push("The machine cannot drink. It went to the bar regardless.","My units were sent to collect it. All of them.");
+HINTS.push(()=>S.deal<2?["Only the bard remembers you stopping here. In the bard's story, walk up to the armorer's stall and press E.","No gold? The armorer will take a promise. Talk to them again."]:S.marks<5?["The range is to the right, past the tavern. Stand at the rope, switch to Eyes and shoot all five targets.","Bow: hold the mouse button or F to draw, then let go. The handgun and the phaser fire straight away. Two of the targets move."]:["You've done all you can here."],
+ ()=>["Go back to the left and walk up to the tavern."],()=>["Shoot. It won't stop them."]);
 const NAMES=['The bard','The watchman','The Sentinel'];
 let noteT=0,hintN=0;
 const note=(t,s=5)=>{$('note').textContent=t;$('note').hidden=!t;noteT=s};
 const hud=()=>{document.documentElement.classList.toggle('watch',S.world===WATCH);document.documentElement.classList.toggle('sent',S.world===SENT);
- $('say').children[0].textContent=NAMES[S.world];$('say').children[1].textContent='“'+LINES[S.world][scenePos()]+'”';
+ $('say').children[0].textContent=amb.mixed?'All three':NAMES[S.world];$('say').children[1].textContent='“'+(amb.mixed?'That\'s not how I remember it.':LINES[S.world][scenePos()])+'”';
  [0,1,2].forEach(i=>$('v'+i).setAttribute('aria-pressed',S.view===i));[0,1,2].forEach(i=>$('w'+i).setAttribute('aria-pressed',S.world===i));$('aim').hidden=S.view!==EYE||!S.play||S.drive;document.documentElement.classList.toggle('drive',S.drive);$('mph').hidden=!S.drive;$('v0').hidden=S.drive;
  $('v1').hidden=!S.un.iso;$('v2').hidden=!S.un.eye;$('w1').hidden=$('sep').hidden=!S.un.who;$('w0').hidden=!S.un.who||S.drive;$('w2').hidden=!S.un.fut;$('bar').hidden=!S.un.eye};
 const unlock=(k,ids,text)=>{if(S.un[k])return;S.un[k]=true;hud();note(text,14);tone(523,.5,'triangle',.1);tone(784,.9,'triangle',.08);ids.forEach(i=>$(i).classList.add('new'))};
@@ -472,28 +476,28 @@ const aspect=()=>innerWidth/innerHeight;
 /* the yard is wider than the rooms: pull back so the wyrm is in the picture */
 const ramp=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
 let Z=0;                                  // close-up, for checking the art
-const goal=()=>{if(Z&&S.view!==EYE)return {H:Z,l:Math.log(Math.tan(.005)),ox:0,oy:.75,oz:0,q:Q()};if(S.view===EYE)return {H:.07,l:Math.log(Math.tan(S.drive?.66:.62)),ox:0,oy:1.15,oz:0,q:Q()};
+const goal=()=>{if(Z&&S.view!==EYE)return {H:Z,l:Math.log(Math.tan(.005)),ox:0,oy:.75,oz:0,q:Q()};if(S.view===EYE)return {H:.07,l:Math.log(Math.tan(S.drive?.66:amb.phase===2?.5:.62)),ox:0,oy:1.15,oz:0,q:Q()};
  const a=aspect();if(S.drive){const e=roadAt(rs+2+Math.min(5,Math.hypot(P.v.x,P.v.z)*.22)).p.sub(P.p);return {H:Math.min(40,Math.max(27,27/a)),l:Math.log(Math.tan(.005)),ox:e.x,oy:.5,oz:e.z,q:Q()}}
  const y=ramp(68,73,P.p.x)*(1-ramp(96,102,P.p.x)),n=Math.min(1,a/1.5),l=Math.log(Math.tan(.005)),q=Q();
  return S.view===SIDE?{H:Math.min(24,Math.max(12,18/a))+4*y,l,ox:2.4*Math.min(1,a)+4*y*n+(a<1?3:0)*ramp(56,58,P.p.x)*(1-ramp(64,67,P.p.x)),oy:1.2+y,oz:0,q}:{H:Math.min(28,Math.max(15,20/a))+5*y,l,ox:5.6*y*n,oy:1.2-1.1*y,oz:-6.2*y*n,q}};
 let from=null,was=SIDE,vt=1,now=goal(),fy=0,wt=1;
 /* if a switch leaves you inside something, slide to the nearest standing room */
 const unstick=()=>{if(!solids().some(b=>hit(b)))return;const o=P.p.clone();for(let d=.1;d<4;d+=.1)for(const [x,z] of flat()?(S.step>1?[[d,0]]:[[d,0],[-d,0]]):[[-d,0],[d,0],[0,d],[0,-d]]){P.p.set(o.x+x,o.y,o.z+z);if(!solids().some(b=>hit(b))&&under().length)return}P.p.copy(P.safe)};
-const setView=(v,auto)=>{if(cineT>=0&&!auto)return;if(S.drive&&v===SIDE)return note('Not while you\'re driving. With no depth, there\'s no road ahead.',3);if(!S.play||cutting||v===S.view||(v===EYE&&!S.un.eye)||(v===ISO&&!S.un.iso))return;$('v'+v).classList.remove('new');was=S.view;from={...now,q:now.q.clone()};vt=calm?1:0;if(v===EYE){P.yaw=P.face+Math.PI;P.pitch=-.05}
+const setView=(v,auto)=>{if((cineT>=0||amb.phase)&&!auto)return;if(S.drive&&v===SIDE)return note('Not while you\'re driving. With no depth, there\'s no road ahead.',3);if(!S.play||cutting||v===S.view||(v===EYE&&!S.un.eye)||(v===ISO&&!S.un.iso))return;$('v'+v).classList.remove('new');was=S.view;from={...now,q:now.q.clone()};vt=calm?1:0;if(v===EYE){P.yaw=P.face+Math.PI;P.pitch=-.05}
  if(v!==EYE&&document.pointerLockElement)document.exitPointerLock();
  S.view=v;if(!S.drive)unstick();
  if(v===EYE&&S.room===0&&!S.key)note(touch?'Drag to look around. Which wall could you never see before?':'Click, then move the mouse to look around (or use the arrow keys). Which wall could you never see before?',9);tone(220+v*90,.25,'triangle',.08,330+v*90);hud()};
 let oldW=BARD;
 const known=w=>w===BARD||(w===WATCH?S.un.who:S.un.fut);
-const setWorld=(w,auto)=>{if(cineT>=0&&!auto)return;if(S.drive&&w===BARD)return note('The bard has no word for this.',3);if(!S.play||cutting||w===S.world||!known(w))return;for(const i of [0,1,2])$('w'+i).classList.remove('new');oldW=S.world;S.world=w;wt=calm?1:0;if(!S.drive)unstick();
+const setWorld=(w,auto)=>{if((cineT>=0||amb.phase)&&!auto)return;if(S.drive&&w===BARD)return note('The bard has no word for this.',3);if(!S.play||cutting||w===S.world||!known(w))return;for(const i of [0,1,2])$('w'+i).classList.remove('new');oldW=S.world;S.world=w;wt=calm?1:0;if(!S.drive)unstick();
  if(S.room===3)note(['','Same night, different witness.','Far in the future, you aren\'t a person at all.'][w],5);
  [[180,90],[420,840],[880,1760]].forEach(([a,b],i)=>i===w&&tone(a,.5,i===2?'square':'sine',i===2?.04:.1,b));hud()};
 const nextWorld=()=>{let w=S.world;do w=(w+1)%3;while(!known(w)||S.drive&&w===BARD);setWorld(w)};
 
 /* ---------- acting: you can only touch what you can see ---------- */
-const THINGS=[{at:V(408,1.1,-2.9),r:2.1,on:()=>S.mkt&&!cutting,say:()=>S.world!==BARD?null:['Talk to the armorer','Promise to pay ten gold','Talk to the armorer'][S.deal],go(){deal()}},
- {at:V(417,1.1,-2.9),r:2.1,on:()=>S.mkt,say:()=>S.world!==BARD?null:'Talk to the grocer',go(){note(S.deal>1?'“Bought a bow on a promise? The last one who did that is still paying. In turnips.”':'“No coin, no carrots. Try the armorer. Soft touch, that one, for a sad story.”',7)}},
- {at:V(427,1.1,-2.9),r:2.5,on:()=>S.mkt,say:()=>S.world!==BARD?null:'Talk to the innkeeper',go(){note('“The wyrm? It hates a bell. Goes right off to sleep. Course, somebody has to get close enough to ring it.”',8)}},
+const THINGS=[{at:V(408,1.1,-2.9),r:2.1,on:()=>S.mkt&&!cutting&&!amb.phase,say:()=>S.world!==BARD?null:['Talk to the armorer','Promise to pay ten gold','Talk to the armorer'][S.deal],go(){deal()}},
+ {at:V(417,1.1,-2.9),r:2.1,on:()=>S.mkt&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the grocer',go(){note(S.deal>1?'“Bought a bow on a promise? The last one who did that is still paying. In turnips.”':'“No coin, no carrots. Try the armorer. Soft touch, that one, for a sad story.”',7)}},
+ {at:V(427,1.1,-2.9),r:2.5,on:()=>S.mkt&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the innkeeper',go(){note('“The wyrm? It hates a bell. Goes right off to sleep. Course, somebody has to get close enough to ring it.”',8)}},
  {at:V(68.7,.9,-2.6),r:2.3,on:()=>S.room===4&&!S.drive,say:()=>['Look at the cart','Get in the car','Get in the hover car'][S.world],go(){
   if(S.world===BARD)return note('That horse isn\'t going anywhere. Somebody else might remember a better ride.');
   if(flat())return note('From the side, all you can do is stand in front of it. Switch to a view with depth to get in.',6);
@@ -526,7 +530,7 @@ addEventListener('keydown',e=>{if(cineT>=0&&!e.repeat&&['Space','Enter','Escape'
  if(c==='Digit1')setView(0);if(c==='Digit2')setView(1);if(c==='Digit3')setView(2);if(c==='KeyQ')nextWorld();if(c==='KeyE')act();if(c==='KeyF')S.mkt&&S.deal>1&&S.view===EYE?fireDown():blink();if(c==='Space')jump()});
 addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyF')fireUp();if(e.code==='Space'&&S.play)e.preventDefault()});addEventListener('blur',release);
 let want=0,late=0;                        // a jump pressed slightly early or late still counts
-const jump=()=>{if(S.play&&!S.drive)want=.14};
+const jump=()=>{if(S.play&&!S.drive&&!amb.phase)want=.14};
 const tryJump=dt=>{want-=dt;late=P.ground?.1:late-dt;if(want>0&&late>0&&P.stun<=0){want=late=0;P.v.y=6;P.ground=false;tone(240,.15,'triangle',.06,420)}};
 const turn=(x,y)=>{if(S.drive)return;P.yaw-=x;P.pitch=Math.max(-1.35,Math.min(1.35,P.pitch-y))};
 let drag=null;const cv=$('c');
@@ -663,7 +667,6 @@ const cutTo=f=>{if(cutting)return;cutting=true;$('cut').classList.add('on');setT
 const place=s=>{const q=roadAt(s,-2.2);rs=s;ro=-2.2;P.p.copy(q.p);P.v.set(0,0,0);P.yaw=q.h;P.pitch=-.06;P.face=P.yaw+Math.PI;P.stun=.2;falling=false;rvy=0;fy=P.p.y;for(const t of TRAFFIC)if(t.s0>s-10||!t.go){t.s=t.s0;t.u=0;t.go=false}};
 const beginDrive=()=>{S.drive=true;told={};driveT=0;carded=false;release();P.safe.set(66.8,0,0);if(S.world===BARD)S.world=oldW=WATCH;if(S.view===SIDE)S.view=ISO;wt=1;vt=1;for(const t of TRAFFIC)t.go=false;place(4);now=goal();hud();
  note(touch?'Steer with the stick. It drives itself forward; pull down to brake.':'W to accelerate, S to brake, A and D to steer.',7)};
-const endDrive=()=>{S.drive=false;release();P.p.set(START[5],0,0);P.v.set(0,0,0);P.safe.copy(P.p);P.face=Math.PI/2;P.yaw=-Math.PI/2;P.pitch=0;P.stun=.2;fy=0;S.view=ISO;vt=1;wt=1;now=goal();enter(5);hud()};
 /* the opening credits. A few seconds into the drive the computer takes the wheel for good: the title, then the names, then the market.
    Add credits as ['Role','Name']. With none, the drive is cut short at the tunnel */
 const CREDITS=[];
@@ -716,7 +719,7 @@ const driveFx=dt=>{const on=S.drive&&S.play;for(const w of [1,2])roadG[w].visibl
    Three stalls and a target range. Everyone chatters in all three periods, but only the bard remembers you stopping to deal. */
 const MX=400,MFLOOR=[396,462,-9,0,-6,6],MWALLS=[[395.6,396,0,9,-6,6],[461.6,462,0,9,-6,6]],MGATE=[438,438.4,0,3,2.7,6],
  MDEEP=[[396,462,0,9,-6.4,-6],[396,462,0,9,6,6.4],[438,438.4,0,3,-6,2.4],[438,461.6,0,3,2.4,2.7],...[[408,1.9],[417,1.9],[427,2.4]].map(([x,w])=>[x-w,x+w,0,3,-4.6,-3.1])];
-const mktSolids=()=>[MFLOOR,...MWALLS,...(S.marks>4?[]:[MGATE]),...(flat()?[]:MDEEP)];
+const mktSolids=()=>[MFLOOR,...MWALLS,MGATE,...(flat()?[]:MDEEP)];
 const mkG=[0,1,2].map(i=>nest(W[i],0,0,0));
 const board=(w,t,wd,h,x,y,z,bgc,fg,font='Georgia,serif',ry=0)=>{const q=tex(512,128,g=>{g.fillStyle=bgc;g.fillRect(0,0,512,128);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';g.font=`700 76px ${font}`;g.fillText(t,256,68,480)});const m=add(mkG[w],new T.PlaneGeometry(wd,h),new T.MeshBasicMaterial({map:q,side:T.DoubleSide}),x,y,z,0,ry);if(w<2)m.material.userData.lit=true;return m};
 /* somebody to talk to: boxy in the old stories, moulded in the new one */
@@ -757,7 +760,7 @@ const person=(w,x,z,ry,coat,hat,skin=0xd9a27a)=>{const n=nest(mkG[w],x,0,z);n.ro
   box(G_,.8,4.4,8.4,[0x5c5030,0x6d5c44,0x1a2348][w],460.4,2.2,-1.8);if(w===2)for(let y=.5;y<4.4;y+=.8)box(G_,.05,.05,8.4,glow(0x2b5fd0),459.96,y,-1.8);
   for(const q of [2.8,5.9])box(G_,.4,3.6,.4,c,461,1.8,q);box(G_,.5,.4,3.5,c,461,3.7,4.35);board(w,['TO THE WYRM','DOCK ROAD','DOCK 6'][w],2.6,.6,460.7,3.7,4.35,['#3a2a1c','#17473a','#0b1130'][w],['#e8c98a','#e9e7d2','#35e6ff'][w],'Georgia,serif',-Math.PI/2);board(w,['TEST THY AIM','RANGE','CALIBRATION'][w],3,.65,437.9,2.6,-4.2,['#3a2a1c','#d9d4bf','#0b1130'][w],['#e8c98a','#7a1c1c','#5cf0a8'][w],'Georgia,serif',-Math.PI/2);box(G_,.1,2.9,.1,c,438.1,1.45,-5.7);box(G_,.1,2.9,.1,c,438.1,1.45,-2.7);
   LIT[w]&&LIT[w].push([437,2.4,-2,1.3],[448,3,-1.5,2.2],[456,3,-2,2.2]);if(w===2)halo(G_,CY,18,7,449,.04,-2,-Math.PI/2,0,.25)}}
-const mGate=[0,1,2].map(w=>{const n=nest(mkG[w],438.2,0,2.75);box(n,.12,1.5,3.1,w===2?glow(HOT):[0x5a4230,0x59594f][w],0,.8,1.6);return n});
+for(const w of [0,1,2]){const n=nest(mkG[w],438.2,0,2.75);box(n,.12,1.5,3.1,w===2?glow(HOT):[0x5a4230,0x59594f][w],0,.8,1.6)}
 /* the people. x, z, facing, then what each period calls them and what they mutter */
 const FOLK=[
  {x:408,z:-4.1,ry:0,look:[[0x5a3a2a,0],[0x4d5b40,0x3c4732],[0x5a86f0,HOT]],who:['Armorer','Surplus man','Arms vendor'],say:[
@@ -777,22 +780,24 @@ const FOLK=[
   ['Someone came through in a red hatchback like the devil was after them.','I never saw a thing. Write that down.'],
   ['Something flew the old flyover tonight. It had no pilot.','They say it was a person. They say it was a machine. Pick one.']]},
  {x:433.6,z:-1.8,ry:-1.9,look:[[0x3a4a34,0x5a3a22],[0x5c5444,0x7a1c1c],[0xc9d2ee,0x5cf0a8]],who:['Range keeper','Range officer','Range drone'],say:[
-  ['Five targets. Hit the lot and I\'ll open the wyrm road.','Two of them move. Aim where they\'re going.','Hold the string longer and it flies flatter.'],
-  ['Five targets. Hit the lot and the dock road\'s yours.','Ear defenders are in the bucket. So is the bucket\'s lunch.','Squeeze, don\'t snatch.'],
-  ['Five targets. Compliance opens the dock.','Wind: none. Excuses: none.','Your accuracy is being remembered.']]}];
+  ['Five targets. Hit the lot and you\'ve earned a drink.','Two of them move. Aim where they\'re going.','Hold the string longer and it flies flatter.'],
+  ['Five targets. Hit the lot, then the pub\'s that way.','Ear defenders are in the bucket. So is the bucket\'s lunch.','Squeeze, don\'t snatch.'],
+  ['Five targets. Compliance is rewarded with refreshments.','Wind: none. Excuses: none.','Your accuracy is being remembered.']]}];
 for(const f of FOLK)f.k=[0,1,2].map(w=>person(w,f.x,f.z,f.ry,...f.look[w]));
 let talkT=0,talker=null,talkN=0,told2=false;
-const chatter=dt=>{let n=null,b=4.2;if(S.play&&S.mkt&&!cutting)for(const f of FOLK){const d=Math.hypot(f.x-P.p.x,flat()?1:f.z-P.p.z);if(d<b){b=d;n=f}}
+const chatter=dt=>{let n=null,b=4.2;if(amb.phase){const e=$('talk'),l=amb.line;e.hidden=!l;if(!l)return;e.firstChild.textContent=l[0].who[S.world];e.lastChild.textContent=l[1];return bubble(e,l[0])}
+ if(S.play&&S.mkt&&!cutting)for(const f of FOLK){const d=Math.hypot(f.x-P.p.x,flat()?1:f.z-P.p.z);if(d<b){b=d;n=f}}
  if(n!==talker){talker=n;talkT=0;talkN=Math.floor(clock*3)%3}talkT+=dt;if(talkT>5.5){talkT=0;talkN++}const e=$('talk');if(!n){e.hidden=true;return}
  const l=n.say[S.world],t=l[talkN%l.length],p=V(n.x,2.05,n.z).project(cam);e.hidden=p.z>1||Math.abs(p.x)>1.1||talkT>4.8;if(e.hidden)return;if(e.lastChild.textContent!==t){e.firstChild.textContent=n.who[S.world];e.lastChild.textContent=t}
- const w=e.offsetWidth,h=e.offsetHeight;e.style.left=Math.max(10,Math.min(innerWidth-w-10,(p.x+1)/2*innerWidth-w/2))+'px';e.style.top=Math.max(innerWidth<=620?150:112,Math.min(innerHeight-h-170,(1-p.y)/2*innerHeight-h-6))+'px';
+ bubble(e,n);
  if(S.world!==BARD&&!told2&&b<3&&S.deal<2){told2=true;note('In this story you never stopped here, so nobody will deal with you. The bard remembers it differently.',7)}};
+const bubble=(e,n)=>{const p=V(n.x,2.05,n.z).project(cam),w=e.offsetWidth,h=e.offsetHeight;e.style.left=Math.max(10,Math.min(innerWidth-w-10,(p.x+1)/2*innerWidth-w/2))+'px';e.style.top=Math.max(innerWidth<=620?150:112,Math.min(innerHeight-h-170,(1-p.y)/2*innerHeight-h-6))+'px'};
 const deal=()=>{if(S.deal===0){S.deal=1;tone(330,.3,'triangle',.08);return note('“A bow, for the wyrm road? Ten gold. No gold? Then promise me ten, and mean it.”',9)}
  if(S.deal===1){S.deal=2;S.debt=10;chime();hintN=0;hud();return note('You promise. The bow is yours, and you owe the armorer ten gold. The range is past the tavern.',9)}
  note('“Ten gold. I\'ve a long memory, stranger, and I tell everyone the same story.”',6)};
 
 /* ---------- the weapon: a bow, a handgun or a phaser, depending on who's telling it ---------- */
-const armed=()=>S.play&&S.mkt&&S.deal>1&&S.view===EYE&&P.p.x>431&&P.p.x<438.2;
+const armed=()=>S.play&&S.mkt&&S.view===EYE&&amb.phase===2||S.play&&S.mkt&&S.deal>1&&S.view===EYE&&!amb.phase&&P.p.x>431&&P.p.x<438.2;
 const gunG=nest(scene,0,0,0),guns=[nest(gunG,.2,-.12,-.62),nest(gunG,.17,-.15,-.5),nest(gunG,.2,-.2,-.5)];let nock,cord,flash_;
 {const b=guns[0];b.rotation.z=-.3;const arc=add(b,new T.TorusGeometry(.42,.014,5,16,2.3),0x8a5a2e);arc.rotation.set(0,Math.PI/2,0);arc.rotation.order='YXZ';arc.rotation.set(0,Math.PI/2,-1.15);arc.position.z=.2;box(b,.04,.14,.05,0x3a2a1c,0,0,-.22);box(b,.08,.1,.09,0xd9a27a,.01,-.02,-.2);box(b,.09,.09,.34,0x5a4a34,.05,-.09,-.02,-.3);
  cord=new T.Line(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,.383,.03,0,0,.03,0,-.383,.03],3)),new T.LineBasicMaterial({color:0xe8e0cc}));cord.frustumCulled=false;b.add(cord);nock=nest(b,0,.03,.03);box(nock,.014,.014,.62,0xc9b27a,0,0,-.3);cone(nock,.02,.07,4,0xb8bcc0,0,0,-.64,-Math.PI/2);box(nock,.05,.004,.1,0xe8e0cc,0,0,-.03);box(nock,.08,.08,.08,0xd9a27a,.02,-.03,.03);
@@ -805,28 +810,88 @@ const MARKS=[[444,1.3,-2.6,0],[447.5,1.7,.6,0],[450.5,1.3,-4.6,0],[453,1.9,-1.6,
 const shots=[...Array(14)].map(()=>{const n=nest(scene,0,-50,0),c=[0,1,2].map(()=>nest(n,0,0,0));box(c[0],.03,.03,.7,0xc9b27a,0,0,-.3);box(c[0],.12,.01,.14,0xe8e0cc,0,0,-.58);cone(c[0],.04,.12,4,0xb8bcc0,0,0,.08,Math.PI/2);ball(c[1],glow(0x0a0a0a),0,0,0,.05,.05,.05);halo(c[2],HOT,.5,.5,0,0,0,0,Math.PI/2,.9);return {n,c,kind:0,v:V(),fly:false,life:0,on:null}});
 const beam=add(scene,new T.CylinderGeometry(.03,.03,1,6),new T.MeshBasicMaterial({color:HOT,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false}));
 let draw_=-1,shotN=0,kick=0,beamA=0,shotCool=0;
-const strike=(m,p)=>{if(m.down>0)return;m.down=3;tone([420,1500,900][S.world],.25,'triangle',.12,[180,1100,1800][S.world]);if(!m.hit){m.hit=true;S.marks=MARKS.filter(q=>q.hit).length;
- note(S.marks>4?'All five. '+['The keeper lifts the bar to the wyrm road.','The dock road barrier is up.','Dock access granted.'][S.world]+' It\'s to the right of the range.':S.marks+' of 5.',S.marks>4?9:3);if(S.marks>4)chime()}};
+const strike=(m,p)=>{if(m.foe)return struck(m);if(m.down>0)return;m.down=3;tone([420,1500,900][S.world],.25,'triangle',.12,[180,1100,1800][S.world]);if(!m.hit){m.hit=true;S.marks=MARKS.filter(q=>q.hit).length;
+ note(S.marks>4?'All five. Time for a drink: the tavern is back to the left.':S.marks+' of 5.',S.marks>4?10:3);if(S.marks>4){hintN=0;hud();chime()}}};
 /* where a straight path from a, along d, first meets a target or the bank */
-const trace=(a,d,max)=>{let best=null;if(d.x>.001)for(const m of [...MARKS,null]){const x=m?m.n.position.x-.1:459.95,t=(x-a.x)/d.x;if(t<0||t>max||best&&t>best.t)continue;const p=a.clone().addScaledVector(d,t);if(m?m.down<=0&&Math.hypot(p.y-m.y,p.z-m.n.position.z)<.64:p.y<4.4&&p.y>0&&p.z<2.4&&p.z>-6)best={t,p,m}}if(d.y<0){const t=-a.y/d.y;if(t<=max&&(!best||t<best.t))best={t,p:a.clone().addScaledVector(d,t),m:null}}return best};
+const trace=(a,d,max)=>{if(amb.phase===2)return traceFoes(a,d,max);let best=null;if(d.x>.001)for(const m of [...MARKS,null]){const x=m?m.n.position.x-.1:459.95,t=(x-a.x)/d.x;if(t<0||t>max||best&&t>best.t)continue;const p=a.clone().addScaledVector(d,t);if(m?m.down<=0&&Math.hypot(p.y-m.y,p.z-m.n.position.z)<.64:p.y<4.4&&p.y>0&&p.z<2.4&&p.z>-6)best={t,p,m}}if(d.y<0){const t=-a.y/d.y;if(t<=max&&(!best||t<best.t))best={t,p:a.clone().addScaledVector(d,t),m:null}}return best};
 const fireDown=()=>{if(!armed()){if(S.play&&S.mkt&&S.deal>1&&S.view===EYE)note('Not in the market. The range is past the tavern.',3);return}if(shotCool>0)return;if(S.world===BARD){draw_=0;tone(90,.4,'triangle',.05,150);return}
- const a=cam.position.clone(),d=V(0,0,-1).applyQuaternion(cam.quaternion),h=trace(a,d,80),s=shots[shotN++%shots.length];kick=1;if(h){s.kind=S.world;s.fly=false;s.life=8;s.n.position.copy(h.p).x-=.03;s.on=h.m;if(h.m)strike(h.m,h.p)}
+ const a=cam.position.clone(),d=V(0,0,-1).applyQuaternion(cam.quaternion),h=trace(a,d,80),s=shots[shotN++%shots.length];kick=1;if(h){s.kind=S.world;s.fly=false;s.life=8;s.n.position.copy(h.p).x-=.03;s.on=h.m;if(h.m){strike(h.m,h.p);if(h.m.foe)s.life=.12}}
  if(S.world===WATCH){shotCool=.22;tone(210,.2,'sawtooth',.22,38);tone(1400,.05,'square',.12,300)}else{shotCool=.38;beamA=1;const m=guns[2].localToWorld(V(0,.05,-.34)),e=h?h.p:a.addScaledVector(d,60),l=e.clone().sub(m);beam.position.copy(m).add(e).multiplyScalar(.5);beam.scale.y=l.length();beam.quaternion.setFromUnitVectors(V(0,1,0),l.normalize());tone(1900,.35,'sawtooth',.06,240);tone(900,.3,'sine',.09,1700)}};
 const fireUp=()=>{if(draw_<0)return;const pw=Math.min(1,.35+draw_*1.1);draw_=-1;if(!armed()||S.world!==BARD)return;const s=shots[shotN++%shots.length];s.kind=0;s.fly=true;s.life=20;s.on=null;s.n.position.copy(cam.position).add(V(.06,-.05,-.4).applyQuaternion(cam.quaternion));s.v.copy(V(0,.015,-1).applyQuaternion(cam.quaternion)).multiplyScalar(36*pw);shotCool=.35;kick=.5;tone(160,.18,'triangle',.18,70);tone(600,.07,'square',.03,200)};
-const marketFx=dt=>{for(const n of mkG)n.visible=S.mkt;chatter(dt);const a=armed();gunG.visible=a;beam.visible=beamA>0&&a;beamA=Math.max(0,beamA-dt*5);beam.material.opacity=beamA;$('shoot').hidden=!a;if(!S.mkt){for(const m of MARKS)m.n.visible=false;for(const s of shots)s.n.visible=false;return}
+const marketFx=dt=>{for(const n of mkG)n.visible=S.mkt;chatter(dt);ambFx(dt);const a=armed();gunG.visible=a;beam.visible=beamA>0&&a;beamA=Math.max(0,beamA-dt*5);beam.material.opacity=beamA;$('shoot').hidden=!a;if(!S.mkt){for(const m of MARKS)m.n.visible=false;for(const s of shots)s.n.visible=false;return}
  shotCool=Math.max(0,shotCool-dt);kick*=Math.exp(-dt*11);if(draw_>=0){draw_+=dt;if(!a||S.world!==BARD)draw_=-1}
  for(const [i,f] of FOLK.entries())for(const k of f.k){k.rotation.y=Math.sin(clock*.7+i*2)*.22;k.position.y=Math.abs(Math.sin(clock*1.3+i))*.02}
- mGate.forEach(n=>n.rotation.z+=((S.marks>4?-1.5:0)-n.rotation.z)*Math.min(1,dt*3));
  for(const m of MARKS){m.n.visible=true;m.down=Math.max(0,m.down-dt);m.fall+=((m.down>.3?1:0)-m.fall)*Math.min(1,dt*(m.down>.3?14:5));m.k.rotation.z=-m.fall*1.45;m.n.position.z=m.z+(m.r?Math.sin(gt*.9+m.x)*m.r:0)}
- for(const s of shots){s.life-=dt;s.n.visible=s.life>0&&!(s.on&&s.on.down>0);if(!s.fly||s.life<=0)continue;const d=s.v.clone().multiplyScalar(dt);const h=trace(s.n.position,d,1);if(h){s.fly=false;s.n.position.copy(h.p);s.on=h.m;if(h.m)strike(h.m,h.p);else tone(120,.1,'triangle',.06,60)}else{s.n.position.add(d);s.v.y-=7*dt}s.n.quaternion.setFromUnitVectors(V(0,0,1),s.v.clone().normalize())}
+ for(const s of shots){s.life-=dt;s.n.visible=s.life>0&&!(s.on&&s.on.down>0);if(!s.fly||s.life<=0)continue;const d=s.v.clone().multiplyScalar(dt);const h=trace(s.n.position,d,1);if(h){s.fly=false;s.n.position.copy(h.p);s.on=h.m;if(h.m){strike(h.m,h.p);if(h.m.foe)s.life=.05}else tone(120,.1,'triangle',.06,60)}else{s.n.position.add(d);s.v.y-=7*dt}s.n.quaternion.setFromUnitVectors(V(0,0,1),s.v.clone().normalize())}
  if(a){gunG.position.copy(cam.position);gunG.quaternion.copy(cam.quaternion);const q=draw_<0?0:Math.min(1,draw_*1.6),b=guns[0],c=cord.geometry.attributes.position,z=.03+q*.3;c.setZ(1,z);c.needsUpdate=true;nock.position.z=z;nock.visible=shotCool<=.05;b.position.x=.2-q*.09;b.rotation.z=-.3+q*.12;
   for(const i of [1,2]){guns[i].position.z=-.5+kick*(i===1?.09:.04);guns[i].rotation.x=kick*(i===1?.3:.1)}flash_.visible=S.world===WATCH&&kick>.6}};
 const toMarket=()=>{S.drive=false;S.mkt=true;S.far=true;cine(false);release();S.world=oldW=BARD;S.view=ISO;wt=1;vt=1;P.p.set(403,0,1);P.v.set(0,0,0);P.safe.copy(P.p);P.face=Math.PI/2;P.yaw=-Math.PI/2;P.pitch=0;P.stun=.2;fy=0;now=goal();hintN=0;hud();note('A market, on the road to the wyrm. The armorer is the first stall along.',8)};
-const toYard=()=>{S.mkt=false;$('talk').hidden=true;endDrive()};
+
+/* ---------- the ambush ----------
+   After the range you go for a drink. phase 1: at the bar, somebody warns you. 2: they come, and the stories start to tear.
+   3: to be continued. t counts seconds within a phase */
+const FALLS=[6,10.5,15],ARRIVE=25,WIND=1,SWING=.28,BAR=V(427,0,-2.45);
+const amb={phase:0,t:0,mixed:false,n:0,line:null,tear:0,roll:0,bands:[],march:0};
+const sqG=[0,1,2].map(w=>nest(mkG[w],0,0,0));
+{/* the rest of the square, only ever seen from the bar */
+ for(const w of [0,1,2]){const G_=sqG[w];box(G_,90,.4,34,[0x5a5548,0x65665f,0x2b3560][w],427,-.2,22.9);
+  for(let x=386,i=0;x<470;x+=6,i++){const h=w===2?rnd(10,24):rnd(5,9),z=39;slab(w,'lit',0,V(x,h/2,z),5.7,4,h,0,[[0x6b6255,0x57534f],[0x7a5240,0x6d6a5c],[0x1a2348,0x2a2050]][w][i%2]);
+   if(w===0){for(let k=0;k<4;k++)slab(0,'lit',0,V(x,h+.3+k*.6,z),6-k*1.4,4.4,.62,0,0x3a2c28);for(const q of [-2.6,0,2.6])slab(0,'lit',0,V(x+q,h/2,z-2.05),.2,.12,h,0,0x33261f)}
+   for(let y=2.6;y<h-.6;y+=w===2?1.2:2)for(const q of [-1.7,0,1.7])if(rnd()<.35)slab(w,'glow',0,V(x+q,y,z-2.06),w===2?1:.7,.05,w===2?.28:.9,0,w===2?[CY,HOT,AM][Math.floor(rnd(0,3))]:0xd9a24a)}
+  for(const [x,z] of [[420,9],[434,9],[419,20],[435,20]]){if(w===0){cyl(G_,.06,.08,2.2,6,0x33261f,x,1.1,z);cone(G_,.2,.6,6,glow(0xff9a3c),x,2.5,z);halo(G_,0xff7a2a,4,4,x,2.5,z,0,0,.6)}else{box(G_,.12,5,.12,w===1?0x59594f:0x3a4a86,x,2.5,z);box(G_,.7,.12,.3,glow(w===1?0xffc777:0xbfeaff),x,5,z);halo(G_,w===1?0xffa040:CY,4,4,x,4.9,z,0,0,.5)}LIT[w]&&LIT[w].push([x<427?424.6:429.4,2.8,z,2.6])}}
+ bake(sqG);
+ const v=nest(sqG[1],420.5,0,30);v.rotation.y=.5;box(v,2.2,2.2,5,0xd8d8cc,0,1.4,0);for(let i=0;i<8;i++)for(const y of [0,1])box(v,.02,.3,.6,(i+y)%2?0x2a4aa8:0xd8d83a,1.12,1.1+y*.3,-2.1+i*.6);box(v,1.9,.7,.05,0x2c3a42,0,1.9,-2.52);
+ for(const [x,h] of [[417,.3],[436,-.4]]){const c=nest(sqG[2],x,3.5,29);c.rotation.y=Math.PI+h;hover(c,0x3a4a86)}}
+const blues=[-1,1].map(q=>halo(sqG[1],0x3a6aff,5,5,420.5+q*.8,3,27.3,0,0,.5));
+/* one attacker, three stories */
+const foe=(x,z,mix,near)=>{const n=nest(scene,x,0,z);n.rotation.y=Math.PI;const b=[0,1,2].map(w=>{const q=nest(n,0,0,0),legs=[],st=0x9aa0a8,nv=0x20262f;
+  for(const s of [-1,1]){const l=nest(q,s*.16,.82,0);if(w===2){pill(l,shell(0x8592c0),.095,.24,0,-.2,0);pill(l,shell(0x1a2140),.075,.26,0,-.58,0);ball(l,shell(0x8592c0),0,-.76,.05,.1,.06,.17)}else{box(l,.23,.8,.26,w?nv:0x6e747c,0,-.4,0);box(l,.24,.12,.36,0x17171a,0,-.76,.05)}legs.push(l)}
+  const arm=nest(q,-.4,1.38,.05);
+  if(w===0){box(q,.68,.72,.42,st,0,1.16,0);box(q,.46,.6,.03,0x9a1f28,0,1.08,.225);box(q,.72,.12,.46,0x3a2a1c,0,.86,0);for(const s of [-1,1])box(q,.26,.2,.36,0xb4bac2,s*.42,1.46,0);box(q,.4,.46,.42,0xb4bac2,0,1.76,0);box(q,.34,.05,.03,0x080808,0,1.8,.215);box(q,.04,.2,.03,0x080808,0,1.68,.215);box(q,.08,.2,.5,0xb3202c,0,2.05,-.05);
+   box(q,.58,.62,.07,0x9a1f28,.3,1.16,.42);cone(q,.4,.36,4,0x9a1f28,.3,.68,.42,Math.PI,Math.PI/4).scale.set(1,1,.16);box(q,.09,.8,.03,gold,.3,1.08,.47);box(q,.5,.09,.03,gold,.3,1.22,.47);
+   box(arm,.17,.5,.2,st,0,-.2,0);box(arm,.05,.05,.24,0x3a2a1c,0,-.46,.12);box(arm,.3,.05,.06,gold,0,-.46,.22);box(arm,.085,.03,1,0xdde2e8,0,-.46,.74)}
+  else if(w===1){box(q,.62,.72,.38,nv,0,1.16,0);box(q,.64,.12,.4,0xc9d63a,0,1.02,0);box(q,.64,.05,.41,0xe8e8e0,0,1.02,0);box(q,.36,.38,.36,0xc98d66,0,1.7,0);box(q,.44,.26,.46,0x14171c,0,1.88,-.02);box(q,.4,.26,.04,M(0x9fc0d0,{transparent:true,opacity:.45}),0,1.7,.23);
+   box(q,.74,1.3,.03,M(0xa8c4d0,{transparent:true,opacity:.34,depthWrite:false}),.16,1.05,.46);for(const [w_,h,x,y] of [[.76,.04,.16,1.7],[.76,.04,.16,.4],[.04,1.3,-.21,1.05],[.04,1.3,.53,1.05]])box(q,w_,h,.05,0x2a2f36,x,y,.46);const t=tex(256,64,k=>{k.fillStyle='#10203c';k.fillRect(0,0,256,64);k.fillStyle='#f2f2ea';k.font='700 50px Arial,sans-serif';k.textAlign='center';k.fillText('POLICE',128,50)}),p=add(q,new T.PlaneGeometry(.66,.17),new T.MeshBasicMaterial({map:t}),.16,1.42,.485);p.material.userData.lit=true;
+   box(arm,.17,.52,.2,nv,0,-.2,0);box(arm,.12,.12,.13,0x14171c,0,-.46,.04);cyl(arm,.035,.035,.78,7,0x0c0c0e,0,-.46,.36,Math.PI/2)}
+  else{const sh=shell(0x8592c0),jt=shell(0x1a2140);ball(q,sh,0,1.32,0,.4,.32,.26);ball(q,jt,0,1,0,.22,.22,.18);ball(q,sh,0,.86,0,.27,.14,.2);pill(q,glow(HOT),.025,.28,0,1.34,.26,0,0,Math.PI/2);ball(q,sh,0,1.8,0,.2,.25,.22);band(q,glow(HOT),.225,0,1.8,0,2.4,1.3,1.6);for(const s of [-1,1])ball(q,sh,s*.42,1.46,0,.17,.16,.17);pill(q,jt,.07,.3,.44,1.2,.06);ball(q,sh,.44,.96,.12,.09,.13,.1);
+   pill(arm,jt,.07,.22,0,-.14,0);ball(arm,sh,0,-.36,.02,.09,.15,.1);cyl(arm,.045,.045,.26,10,jt,0,-.48,.12,Math.PI/2);pill(arm,glow(0xffe0f0),.028,1.05,0,-.48,.82,Math.PI/2);halo(arm,HOT,.55,1.7,0,-.48,.82,Math.PI/2,0,.9);const h=halo(arm,HOT,1.7,.55,0,-.48,.82,0,0,.9);h.rotation.set(0,Math.PI/2,0)}
+  return {q,legs,arm}});return {n,b,x0:x,z0:z,mix,near,foe:true,stag:0,walk:rnd(0,6)}};
+/* the first one is the one that reaches you */
+const FOES=[foe(427,15.5,2,1.25),foe(424.9,16.3,0,2.5),foe(429.1,16.6,1,2.6),foe(422.9,18,1,4),foe(431.2,18.4,0,4.2),foe(425.8,19.5,2,3.7),foe(428.3,20.5,0,4)];
+const ambReset=()=>{amb.phase=0;amb.t=0;amb.march=0;amb.mixed=false;amb.n=0;amb.line=null;amb.tear=0;for(const e of FOES){e.n.position.set(e.x0,0,e.z0);e.stag=0}const f=FOLK[3];f.x=424.4;f.z=.4;document.documentElement.classList.remove('amb','blow');$('tbc').hidden=true};
+const ambStart=()=>{release();stick.x=stick.y=0;amb.phase=1;amb.t=0;note('');document.documentElement.classList.add('amb');if(S.world!==BARD)setWorld(BARD,true);if(S.view!==ISO)setView(ISO,true);P.stun=0;hud()};
+/* the picture tears into bands, each telling a different story, and settles on the next one */
+const tearTo=(w,mixed)=>{amb.tear=calm?0:.6;amb.roll=0;amb.mixed=mixed;S.world=oldW=w;wt=1;draw_=-1;hud();[1900,140,2600,70].forEach((f,i)=>tone(f,.12+i*.13,i%2?'sawtooth':'square',.07,f*(i%2?.5:.2)))};
+const toBe=()=>{amb.phase=3;amb.t=0;S.play=false;release();if(document.pointerLockElement)document.exitPointerLock();$('tbc').hidden=false;$('hud').hidden=true;$('aim').hidden=true;tone(1800,.12,'sawtooth',.2,60);tone(48,3.5,'sine',.3,30);setTimeout(()=>{if(amb.phase===3)$('more').focus()},50)};
+const glide=(p,x,z,v,dt)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),m=Math.min(d,v*dt);if(d>.01){p.x+=dx/d*m;p.z+=dz/d*m}return {d,a:Math.atan2(dx,dz)}};
+const ambStep=dt=>{amb.t+=dt;const t=amb.t,f=FOLK[3];P.v.set(0,0,0);P.p.y=0;P.ground=true;
+ if(amb.phase===1){const m=glide(P.p,BAR.x,BAR.z,3.4,dt);if(m.d>.05){P.face=m.a;P.v.set(Math.sin(m.a)*3,0,Math.cos(m.a)*3);walk+=dt*11}else P.face=t<2.2?Math.PI:-Math.PI/3;
+  if(t>1.8){const q=glide(f,425.7,-1.7,2.4,dt);for(const k of f.k)k.parent.rotation.y=q.d>.05?q.a:2.1}
+  amb.line=t<.6?null:t<2.3?[FOLK[2],'What\'ll it be?']:t<3?null:t<6?[f,'There are people looking for you.']:t<9?[f,'Don\'t look now. They\'re in the square.']:null;
+  if(t>9.2){amb.phase=2;amb.t=0;P.p.copy(BAR);P.face=0;setView(EYE,true);P.yaw=Math.PI;P.pitch=0;amb.line=null;hud();note(touch?'They\'re coming. Tap Shoot. Drag to aim.':'They\'re coming. Click or press F to shoot. Move the mouse to aim.',6);tone(58,2.5,'sawtooth',.1,44)}return}
+ /* you can look around, but not away */
+ turn(((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+stick.x)*dt*1.8,((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)-stick.y)*dt*1.2);P.yaw=Math.PI+Math.max(-1.1,Math.min(1.1,P.yaw-Math.PI));P.pitch=Math.max(-.5,Math.min(.6,P.pitch));P.face=P.yaw+Math.PI;
+ if(amb.n<3&&t>FALLS[amb.n]){amb.n++;tearTo([WATCH,SENT,WATCH][amb.n-1],amb.n===3)}
+ glide(f,419,-1.5,2.6,dt);for(const k of f.k)k.parent.rotation.y=-Math.PI/2;
+ for(const [i,e] of FOES.entries()){const p=e.n.position,end=t>ARRIVE-.4;e.stag=Math.max(0,e.stag-dt);const a=i?Math.atan2(e.x0-BAR.x,9):0,gx=BAR.x+Math.sin(a)*e.near*1.25,gz=BAR.z+Math.cos(a)*e.near,d=Math.hypot(gx-p.x,gz-p.z);
+  /* shots knock them back. They make it up, always */
+  if(e.stag>0&&!(end&&!i))p.z=Math.min(e.z0,p.z+e.stag*2.6*dt);else{glide(p,gx,gz,d/Math.max(.25,ARRIVE-(i?i*.12:.35)-t),dt);if(d>.06)e.walk+=dt*7}
+  e.n.rotation.y=Math.atan2(BAR.x-p.x,BAR.z-p.z)}
+ if(t<ARRIVE&&(amb.march-=dt)<0){amb.march=.52;tone(62,.14,'square',.035+.05*Math.min(1,t/ARRIVE),34)}
+ if(t>ARRIVE-.6){const e=FOES[0].n.position,k=Math.min(1,dt*7),y=Math.atan2(-(e.x-P.p.x),-(e.z-P.p.z));P.yaw+=Math.atan2(Math.sin(y-P.yaw),Math.cos(y-P.yaw))*k;P.pitch+=(.16-P.pitch)*k;if(amb.march>-9){amb.march=-10;document.documentElement.classList.add('blow');tone(110,WIND+.4,'sawtooth',.09,420)}}
+ if(t>ARRIVE+WIND+SWING)toBe()};
+const ambFx=dt=>{const on=amb.phase===2;for(const n of sqG)n.visible=on;blues.forEach((b,i)=>b.material.opacity=.15+.45*Math.max(0,Math.sin(clock*4+i*Math.PI)));
+ amb.tear=Math.max(0,amb.tear-dt);if(amb.tear>0&&(amb.roll-=dt)<=0){amb.roll=.12;amb.bands=[];let y=0,w=Math.floor(Math.random()*3);while(y<1){const h=.08+Math.random()*.24;w=(w+1+Math.floor(Math.random()*2))%3;amb.bands.push([y,Math.min(h,1-y),w]);y+=h}}
+ for(const f of FOLK)for(const k of f.k){k.parent.position.x=f.x;k.parent.position.z=f.z}
+ for(const [i,e] of FOES.entries()){e.n.visible=on;if(!on)continue;const t=amb.t-ARRIVE,s=Math.sin(e.walk)*.5,lean=Math.min(1,e.stag*3);e.n.children.forEach(c=>c.rotation.x=-lean*.32);
+  let r=-.5+Math.sin(e.walk*.5)*.12;if(!i&&t>0)r=t<WIND?-.5-2.2*Math.min(1,t/WIND*1.4):-2.7+2.3*Math.min(1,(t-WIND)/SWING);else if(amb.t>ARRIVE-3)r-=.7;
+  for(const b of e.b){b.legs[0].rotation.x=s;b.legs[1].rotation.x=-s;b.arm.rotation.x=r;b.arm.rotation.y=!i&&t>WIND?.55*Math.min(1,(t-WIND)/SWING):0}}};
+const struck=e=>{if(amb.t>ARRIVE-.4&&e===FOES[0])return;e.stag=.55;tone([520,240,1300][amb.mixed?e.mix:S.world],.2,'square',.09,[210,90,420][amb.mixed?e.mix:S.world])};
+const traceFoes=(a,d,max)=>{let best=null;const l=d.x*d.x+d.z*d.z;if(l>1e-9)for(const e of FOES){const q=e.n.position,t=((q.x-a.x)*d.x+(q.z-a.z)*d.z)/l;if(t<0||t>max||best&&t>best.t)continue;const p=a.clone().addScaledVector(d,t);if(Math.hypot(p.x-q.x,p.z-q.z)<.5&&p.y>0&&p.y<2.1)best={t,p,m:e}}if(d.y<0){const t=-a.y/d.y;if(t<=max&&(!best||t<best.t))best={t,p:a.clone().addScaledVector(d,t),m:null}}return best};
 
 /* ---------- simulation ---------- */
 let walk=0;
-const step=dt=>{if(S.drive)return drive(dt);tryJump(dt);
+const step=dt=>{if(S.drive)return drive(dt);if(amb.phase)return ambStep(dt);tryJump(dt);
  const K_=(a,b)=>(keys[a]||keys[b])?1:0;let mx=K_('KeyD','ArrowRight')-K_('KeyA','ArrowLeft'),my=K_('KeyW','ArrowUp')-K_('KeyS','ArrowDown');
  if(S.view===EYE){mx=(keys.KeyD?1:0)-(keys.KeyA?1:0);turn(((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0))*dt*2.2,0)}
  mx+=stick.x;my-=stick.y;const l=Math.hypot(mx,my);if(l>1){mx/=l;my/=l}
@@ -847,7 +912,7 @@ const step=dt=>{if(S.drive)return drive(dt);tryJump(dt);
   for(const b of u)if((b===A||b===B||b===G||b===MFLOOR||FLOORS.includes(b))&&p.x>b[0]+.3&&p.x<b[1]-.3&&p.z>b[4]+.3&&p.z<b[5]-.3)P.safe.copy(p);
   if(u.includes(B)&&S.step===2)goStep(3)}
  if(p.y<-7){p.copy(P.safe);P.v.set(0,0,0);fy=p.y;note(S.room===4?'No jump will cover that, from any angle. The robot doesn\'t need to jump.':S.room===2?(S.view===SIDE?'So close. Jump a little later.':'Those stones are too far apart. Unless you stop seeing the distance.'):['“The stranger fell, some say. I say not.”','“Nobody fell. I\'d have heard it.”','“No fall was recorded.”'][S.world],5)}
- if(S.mkt){if(flat()&&p.x>438.1)p.z=4.3;if(p.x>459.5)cutTo(toYard);return}
+ if(S.mkt){if(S.marks>4&&P.ground&&Math.abs(p.x-BAR.x)<3&&(flat()||p.z<1.6))ambStart();return}
  for(let n=5;n>S.room;n--)if(p.x>[0,10.6,26.4,44.4,56.4,72][n]){enter(n);break}
  if(!S.key&&p.x>9.2)unlock('eye',['v2'],'Locked. New view: Eyes. '+by('3','Eyes')+' to look around the cell yourself.');
  if(p.x>47.2&&S.room===3)unlock('who',['w1'],'The bard says there is no door here. Ask someone else: '+by('Q','Watchman')+'.');
@@ -924,7 +989,7 @@ void main(){vec2 px=floor(v*res);vec3 c;
   c=floor(c*26.+bayer(px))/26.;}
  vec2 q=v-.5;c*=1.-dot(q,q)*(w<.5?.75:1.05);gl_FragColor=vec4(c,1.);}`}));m.frustumCulled=false;grade.add(m)}
 let sideness=1,camD=0,eyeN=0;const DIM=new T.Color();
-const paint=w=>{const L=LOOK[w];W.forEach((g,i)=>g.visible=i===w);cloth.forEach((c,i)=>c.g.visible=i===w);GUARDS.forEach(g=>g.c.forEach((c,i)=>c.q.visible=i===w));for(const i of [1,2]){cars_[i].g.visible=cab[i].visible=i===w;for(const t of TRAFFIC)t.k[i].visible=i===w}guns.forEach((g,i)=>g.visible=i===w);if(S.mkt){for(const m of MARKS)m.c.forEach((c,i)=>c.visible=i===w);for(const s of shots)s.c.forEach((c,i)=>c.visible=i===s.kind)}
+const paint=w=>{const L=LOOK[w];W.forEach((g,i)=>g.visible=i===w);cloth.forEach((c,i)=>c.g.visible=i===w);GUARDS.forEach(g=>g.c.forEach((c,i)=>c.q.visible=i===w));for(const i of [1,2]){cars_[i].g.visible=cab[i].visible=i===w;for(const t of TRAFFIC)t.k[i].visible=i===w}guns.forEach((g,i)=>g.visible=i===w);if(S.mkt){for(const e of FOES)e.b.forEach((c,i)=>c.q.visible=i===(amb.mixed?e.mix:w));for(const m of MARKS)m.c.forEach((c,i)=>c.visible=i===w);for(const s of shots)s.c.forEach((c,i)=>c.visible=i===s.kind)}
  damp.visible=w!==SENT;mark.visible=markOn&&w===SENT;rain.visible=rainOn&&w!==BARD;rain.material.color.set(w===SENT?0xa8c8ff:0xe4e2d4);
  breath.visible=breathOn&&w!==WATCH;breath.material=glow(w===SENT?HOT:0xff8a2f);breath.scale.x=breath.scale.z=w===SENT?.1:1;hemi.intensity=L.hi;
  const k=Math.max(0,Math.min(1,(58-P.p.x)/4))*(1-sideness),D0=DIM.set(L.dim);SEA[w].material.color.set(L.sea).lerp(D0,k);SEA[w].visible=k<.99;scene.fog.color.set(L.fog).lerp(D0,k);hemi.color.set(L.sky);hemi.groundColor.set(L.gnd);sun.color.set(L.sun);sun.intensity=L.si;bgU.a.value.set(L.top).lerp(D0,k);bgU.b.value.set(L.bot).lerp(D0,k);const old=w!==SENT,ind=Math.max(0,Math.min(1,(60-P.p.x)/6));U.uW.value=w;scene.fog.near=camD+(eyeN>.5?(S.drive?14:old?3:22):120);scene.fog.far=camD+(eyeN>.5?(S.drive?165:old?24+(1-ind)*66:130):900);
@@ -932,7 +997,8 @@ const paint=w=>{const L=LOOK[w];W.forEach((g,i)=>g.visible=i===w);cloth.forEach(
  U.uWall.value=GRIT[w][0];U.uFloor.value=GRIT[w][1];lightUp(w);R.setRenderTarget(RT);R.clear();R.render(bg,bgCam);R.render(scene,cam);R.setRenderTarget(null);
  GU.w.value=w;GU.time.value=calm?0:clock%60;R.render(grade,bgCam)};
 const draw=dt=>{wt=Math.min(1,wt+dt/.7);const w=innerWidth,h=innerHeight,x=Math.round(w*ease(wt));R.setScissorTest(false);R.clear();
- if(wt<1){R.setScissorTest(true);R.setScissor(0,0,x,h);paint(S.world);R.setScissor(x,0,w-x,h);paint(oldW);R.setScissorTest(false)}else paint(S.world);
+ if(amb.tear>0){R.setScissorTest(true);for(const [y,b,q] of amb.bands){R.setScissor(0,Math.floor(y*h),w,Math.ceil(b*h));paint(q)}R.setScissorTest(false)}
+ else if(wt<1){R.setScissorTest(true);R.setScissor(0,0,x,h);paint(S.world);R.setScissor(x,0,w-x,h);paint(oldW);R.setScissorTest(false)}else paint(S.world);
  $('wipe').hidden=wt>=1;$('wipe').style.left=x+'px'};
 const size=()=>{R.setPixelRatio(Math.min(2,devicePixelRatio));R.setSize(innerWidth,innerHeight,false);const k=248/Math.min(innerWidth,innerHeight),w=Math.round(innerWidth*k),h=Math.round(innerHeight*k);RT.setSize(w,h);GU.res.value.set(w,h);U.uSnap.value.set(w/2,h/2)};addEventListener('resize',size);size();
 let last=0;
@@ -943,16 +1009,17 @@ const frame=ms=>{let dt=Math.min(.1,(ms-last)/1000||0);last=ms;if(S.play){let r=
 /* ---------- start, restart, keep place across updates ---------- */
 const begin=()=>{$('intro').hidden=true;$('end').hidden=true;$('hud').hidden=false;S.play=true;hud();cv.focus()};
 /* put the player at the start of any room with what they would have by then */
-const load=(n,o={})=>{Object.assign(S,{view:n===1?ISO:SIDE,world:BARD,room:n,step:0,key:n>0,un:{eye:n>0,iso:n>0,who:n>3,fut:n>3,blink:n>4},won:false,drive:false,far:false,mkt:false,deal:0,debt:0,marks:0},o);P.p.set(START[n],0,0);if(S.step>1)P.p.x=88.5;P.safe.copy(P.p);P.v.set(0,0,0);P.face=Math.PI/2;P.stun=0;turned=S.step>1;swing=-1;hintN=0;fy=0;vt=1;wt=1;gt=0;falling=false;cine(false);MARKS.forEach((m,i)=>{m.hit=i<S.marks;m.down=0});talker=null;sideness=S.view===SIDE?1:0;now=goal();document.querySelectorAll('.new').forEach(b=>b.classList.remove('new'));note('');drawPanel();begin()};
+const load=(n,o={})=>{Object.assign(S,{view:n===1?ISO:SIDE,world:BARD,room:n,step:0,key:n>0,un:{eye:n>0,iso:n>0,who:n>3,fut:n>3,blink:n>4},won:false,drive:false,far:false,mkt:false,deal:0,debt:0,marks:0},o);P.p.set(START[n],0,0);if(S.step>1)P.p.x=88.5;P.safe.copy(P.p);P.v.set(0,0,0);P.face=Math.PI/2;P.stun=0;turned=S.step>1;swing=-1;hintN=0;fy=0;vt=1;wt=1;gt=0;falling=false;cine(false);S.mkt||($('talk').hidden=true);MARKS.forEach((m,i)=>{m.hit=i<S.marks;m.down=0});talker=null;ambReset();sideness=S.view===SIDE?1:0;now=goal();document.querySelectorAll('.new').forEach(b=>b.classList.remove('new'));note('');drawPanel();begin()};
 const sound=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(_){}};
 $('go').addEventListener('click',()=>{sound();load(0);note(touch?'Move with the stick. Tap Jump to clear the log.':'Move with A and D. Jump the log with Space.',9)});
 $('skip').addEventListener('click',()=>{sound();load(5)});
 $('ride').addEventListener('click',()=>{sound();load(4,{world:WATCH,view:ISO,far:true,un:{eye:true,iso:true,who:true,fut:true,blink:true}});beginDrive()});
 $('shop').addEventListener('click',()=>{sound();load(4,{far:true,un:{eye:true,iso:true,who:true,fut:true,blink:true}});toMarket()});
+$('more').addEventListener('click',()=>load(0));
 $('again').addEventListener('click',()=>load(0));
 const start=d=>{drawPanel();P.p.set(87.9,0,0);now=goal();sideness=1;      // the title is set in the yard
  $('go').disabled=$('skip').disabled=$('ride').disabled=$('shop').disabled=false;$('go').textContent='Begin';if(d&&d.on&&d.un){const old=!d.v&&d.room===4;load(old?5:d.room,{far:!!d.far,mkt:!!d.mkt,deal:d.deal||0,debt:d.debt||0,marks:d.marks||0,view:d.view,world:d.world,step:d.step,key:d.key,un:{...d.un,iso:d.un.iso||d.key,fut:d.un.fut||d.room>3,blink:d.un.blink||old}});if(!old)P.p.fromArray(d.p);P.safe.copy(P.p);unstick()}requestAnimationFrame(frame)};
 window.claude?.hot?.snapshot?.(()=>({v:2,far:S.far,mkt:S.mkt,deal:S.deal,debt:S.debt,marks:S.marks,on:S.play,view:S.view,world:S.world,room:S.room,step:S.step,key:S.key,un:S.un,p:P.safe.toArray()}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-window.__game={market:{MARKS,shots,FOLK,enter:toMarket,armed},road:{get s(){return rs},set s(v){place(v)},get o(){return ro},get falling(){return falling},get card(){return cineT},at:roadAt,TRAFFIC,GAPS,GATES,TUNNEL},R,get now(){return now},set zoom(z){Z=z},S,P,cam,head,D,J,E,R,load,GUARDS,lane,LANE,get turned(){return turned}};
+window.__game={market:{amb,FOES,MARKS,shots,FOLK,enter:toMarket,armed},road:{get s(){return rs},set s(v){place(v)},get o(){return ro},get falling(){return falling},get card(){return cineT},at:roadAt,TRAFFIC,GAPS,GATES,TUNNEL},R,get now(){return now},set zoom(z){Z=z},S,P,cam,head,D,J,E,R,load,GUARDS,lane,LANE,get turned(){return turned}};
 }

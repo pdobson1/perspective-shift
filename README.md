@@ -71,4 +71,4 @@ npx playwright install chromium
 npm test
 ```
 
-A scripted player completes every room, and checks that the shortcuts stay shut. To run some rooms only: `npm test -- yard gap`. Rooms are `cell`, `guards`, `pit`, `breath`, `gap`, `road`, `drive`, `title`, `handling`, `market`, `ambush`, `seen` and `yard`.
+A scripted player completes every room, and checks that the shortcuts stay shut. To run some rooms only: `npm test -- yard gap`. Rooms are `cell`, `guards`, `pit`, `breath`, `gap`, `road`, `drive`, `title`, `handling`, `rain`, `market`, `ambush`, `seen` and `yard`.

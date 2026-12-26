@@ -670,6 +670,29 @@ const cabin=nest(scene,0,0,0),cab=[null,nest(cabin,0,0,0),nest(cabin,0,0,0)];let
  for(const q of [-.09,.09]){add(g,new T.CircleGeometry(.065,14),glow(0x14181a),q,-.36,-.68);add(g,new T.RingGeometry(.055,.065,14),glow(0xe0e6c8),q,-.36,-.679)}for(const [x,z] of [[.62,.16],[-1.35,-.16]])box(g,.07,1.5,.07,b,x,.25,-.95,.5,0,z);box(g,2.3,.1,.2,b,-.35,.62,-.7);box(g,.34,.1,.03,0x202024,-.38,.44,-.8)
  const h=cab[2],m=shell(0x222b50);ball(h,m,0,-.68,-.8,1.1,.26,.4);for(const q of [-1,1]){pill(h,m,.03,1.6,q*1,.1,-.9,.55,0,-q*.35);pill(h,glow(q>0?CY:HOT),.012,.7,q*.42,-.41,-.72,0,0,Math.PI/2);pill(h,shell(0x5a86f0),.035,.18,q*.2,-.42,-.58)}pill(h,m,.02,.4,0,-.47,-.6,0,0,Math.PI/2);ball(h,shell(0xe6e9f6,0x2a3154),0,-.62,-1.9,.7,.16,.9)}
 
+/* rain on the watchman's road: streaks that fall in the world and slant as you speed up, splashes, and a windscreen that fills with drops until the wipers clear it */
+const DROPS=1100,SPLASH=130,pour=(()=>{const g=new T.BufferGeometry(),n=(DROPS+SPLASH*2)*6;g.setAttribute('position',new T.BufferAttribute(new Float32Array(n),3));const m=new T.LineSegments(g,new T.LineBasicMaterial({color:0xcfd8cc,transparent:true,opacity:.42,depthWrite:false}));m.frustumCulled=false;m.visible=false;m.seed=Array.from({length:DROPS},()=>[Math.random(),Math.random(),Math.random()]);m.spl=Array.from({length:SPLASH},()=>({t:0,p:V(0,-99,0)}));scene.add(m);return m})();
+const GX=-1.35,GY=.62,GK=130,GW=256,GH=140,glass=(()=>{const c=document.createElement('canvas');c.width=GW;c.height=GH;const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;add(cab[1],new T.PlaneGeometry(GW/GK,GH/GK),new T.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,fog:false}),GX+GW/GK/2,GY-GH/GK/2,-.92);return {t,g:c.getContext('2d'),fade:0,owed:0}})();
+const WIPE=[-.55,.2].map(x=>{const n=nest(cab[1],x,-.42,-.935),k=new T.MeshBasicMaterial({color:0x0c0c0e,fog:false});box(n,.8,.016,.01,k,.4,0,0);box(n,.56,.034,.012,k,.52,.012,0);return {n,x}}),WL=.82,ASLEEP=Math.PI-.05,STROKE=1.32;
+let wipeT=0,wipeA=ASLEEP,wet=1,hiss=null;
+const rainFx=dt=>{const on=S.drive&&S.play&&S.world===WATCH,eyes=S.view===EYE,dry=rs>TUNNEL[0]&&rs<TUNNEL[1];wet+=((dry?0:1)-wet)*Math.min(1,dt*6);
+ if(ac&&!hiss){const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0),o=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;o.buffer=b;o.loop=true;l.type='lowpass';g.gain.value=0;o.connect(l).connect(g).connect(ac.destination);o.start();hiss={l,g}}
+ if(hiss){hiss.g.gain.setTargetAtTime(on&&!mute&&!hush?.035*wet:0,ac.currentTime,hush?.7:.15);hiss.l.frequency.setTargetAtTime(eyes?900:2600,ac.currentTime,.1)}
+ if(!S.drive)return;
+ /* streaks */
+ const a=pour.geometry.attributes.position,q=a.array,W_=eyes?26:58,H_=eyes?12:26,t=clock,c=P.p,w3=(v,m)=>((v%m)+m)%m,k=.045,lx=(-2-P.v.x)*k,ly=-22*k,lz=(1.5-P.v.z)*k;let i=0;
+ for(const [x,y,z] of pour.seed){const X=c.x+w3(x*W_-2*t-c.x,W_)-W_/2,Y=c.y-2+w3(y*H_-22*t-c.y,H_),Z=c.z+w3(z*W_+1.5*t-c.z,W_)-W_/2,o=eyes&&x>wet?-999:0;q[i++]=X;q[i++]=Y+o;q[i++]=Z;q[i++]=X-lx;q[i++]=Y+o-ly;q[i++]=Z-lz}
+ for(const e of pour.spl){if((e.t-=dt)<=0){const s_=rs+Math.random()*50-16;e.t=.1+Math.random()*.14;if(s_<2||inGap(s_)||s_>TUNNEL[0]&&s_<TUNNEL[1])e.p.y=-99;else e.p.copy(roadAt(s_,(Math.random()*2-1)*RW).p)}
+  for(const d of [-.24,.24]){q[i++]=e.p.x;q[i++]=e.p.y+.04;q[i++]=e.p.z;q[i++]=e.p.x+d;q[i++]=e.p.y+.36;q[i++]=e.p.z-d}}
+ a.needsUpdate=true;if(!on)return;
+ /* wipers: out and back, and they finish the stroke before they rest in the tunnel */
+ const was_=wipeT;if(wet>.25||wipeT>0)wipeT+=dt/1.25;if(was_<.5&&wipeT>=.5&&eyes)tone(120,.07,'square',.03,70);if(wipeT>=1){wipeT=wet>.25?wipeT%1:0;if(eyes)tone(95,.08,'square',.035,60)}
+ const old=wipeA;wipeA=ASLEEP-STROKE*(.5-.5*Math.cos(wipeT*Math.PI*2));for(const w of WIPE)w.n.rotation.z=wipeA;if(!eyes)return;
+ const g=glass.g;if((glass.fade+=dt)>.3){glass.fade=0;g.globalCompositeOperation='destination-out';g.fillStyle='rgba(0,0,0,.07)';g.fillRect(0,0,GW,GH)}
+ g.globalCompositeOperation='source-over';for(glass.owed+=dt*120*wet;glass.owed>=1;glass.owed--){const x=Math.floor(Math.random()*GW),y=Math.floor(Math.random()*GH),b=Math.random()<.22?3:2;g.fillStyle='rgba(176,188,172,.38)';g.fillRect(x,y,b,b+(b>2?1:0));g.fillStyle='rgba(16,20,18,.5)';g.fillRect(x,y-1,b,1);g.fillStyle='rgba(236,240,226,.7)';g.fillRect(x+b-1,y+b-1,1,1)}
+ g.globalCompositeOperation='destination-out';g.fillStyle='#000';const lo=Math.min(old,wipeA)-.03,hi=Math.max(old,wipeA)+.03;for(const w of WIPE){const x=(w.x-GX)*GK,y=(GY+.42)*GK;g.beginPath();g.arc(x,y,WL*GK,-hi,-lo);g.arc(x,y,.2*GK,-lo,-hi,true);g.fill()}
+ glass.t.needsUpdate=true};
+
 let rs=4,ro=0,rvy=0,falling=false,steer=0,cutting=false,told={},eng=null;
 /* long: a slow fade, a line from the bard over black, and a slow fade up on somewhere new */
 let hush=false;
@@ -687,7 +710,7 @@ const cineStep=(dt,u)=>{if(!carded){if(u>3||driveT>0)driveT+=dt;if(driveT>9||rs>
  if(cineT<0)return;cineT+=dt;document.documentElement.classList.toggle('titled',cineT<CARD);
  /* it changes story for the same reasons you would */
  const near=(k,a,b)=>rs>k-a&&rs<k+b,w=cineT>2.3&&cineT<4.6||GAPS.some(([a,b])=>rs>a-26&&rs<b+4)?SENT:WATCH;if(S.world!==w)setWorld(w,true);
- const v=near(TUNNEL[0],22,TUNNEL[1]-TUNNEL[0]+4)?EYE:ISO;if(S.view!==v)setView(v,true);
+ const v=near(TUNNEL[0],28,TUNNEL[1]-TUNNEL[0]+42)?EYE:ISO;if(S.view!==v)setView(v,true);
  const c=(cineT-CARD-1)/EACH,n=Math.floor(c),q=c>=0?CREDITS[n]:null,e=$('credit');e.classList.toggle('on',!!q&&c-n<.82);if(q&&e.lastChild.textContent!==q[1]){e.firstChild.textContent=q[0];e.lastChild.textContent=q[1]}
  if(rs>ROADEND-65)cutTo(toMarket,true)};
 const skipCine=()=>{if(cineT>=0)cutTo(toMarket)};
@@ -720,7 +743,7 @@ const drive=dt=>{const K_=(a,b)=>keys[a]||keys[b]?1:0,w=S.world,hat=w===WATCH;
  if(rs>TUNNEL[1]+6&&S.view===EYE)tell('out','Clear of the tunnel. '+by('2','Isometric')+' to see the bends coming.',4);
  if(rs>ROADEND)cutTo(toMarket);
  for(const k of cars_[1].wheels){k.sp.rotation.x+=u*dt/.31;if(k.front)k.k.rotation.y=-steer*.42}};
-const driveFx=dt=>{const on=S.drive&&S.play&&!hush;for(const w of [1,2])roadG[w].visible=!!S.drive;
+const driveFx=dt=>{rainFx(dt);const on=S.drive&&S.play&&!hush;for(const w of [1,2])roadG[w].visible=!!S.drive;
  if(ac&&!eng){const o=ac.createOscillator(),o2=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();l.type='lowpass';g.gain.value=0;o.connect(l);o2.connect(l);l.connect(g).connect(ac.destination);o.start();o2.start();eng={o,o2,l,g}}
  const u=Math.hypot(P.v.x,P.v.z);if(eng){const t=ac.currentTime,h=S.world===WATCH,gear=Math.min(3,Math.floor(u/6)),rev=(u-gear*6)/6+gear*.16;eng.g.gain.setTargetAtTime(on&&!mute?(h?.045:.03):0,t,hush?.7:.06);if(on){eng.o.type=h?'sawtooth':'triangle';eng.o2.type=h?'square':'sine';const f=h?48+rev*62:120+u*9;eng.o.frequency.setTargetAtTime(f,t,.05);eng.o2.frequency.setTargetAtTime(h?f/2:f*1.505,t,.05);eng.l.frequency.setTargetAtTime(h?320+rev*520:1400,t,.05)}}
  if(!S.drive)return;const tilt=Math.min(1,u/14);carG.position.copy(P.p);carG.scale.setScalar(1.25);carG.rotation.set(0,P.yaw+Math.PI,0);const a=cars_[S.world].g;a.rotation.z=S.world===SENT?steer*.3*tilt:-steer*.05*tilt;a.rotation.x=-Math.atan(roadAt(rs+1).p.y-roadAt(rs-1).p.y)/2+(falling?.5:0);if(S.world===SENT&&!calm)a.position.y=.32+Math.sin(clock*3)*.05;
@@ -1022,7 +1045,7 @@ void main(){vec2 px=floor(v*res);vec3 c;
  vec2 q=v-.5;c*=1.-dot(q,q)*(w<.5?.75:1.05);gl_FragColor=vec4(c,1.);}`}));m.frustumCulled=false;grade.add(m)}
 let sideness=1,camD=0,eyeN=0;const DIM=new T.Color();
 const paint=w=>{const L=LOOK[w];W.forEach((g,i)=>g.visible=i===w);cloth.forEach((c,i)=>c.g.visible=i===w);GUARDS.forEach(g=>g.c.forEach((c,i)=>c.q.visible=i===w));for(const i of [1,2]){cars_[i].g.visible=cab[i].visible=i===w;for(const t of TRAFFIC)t.k[i].visible=i===w}guns.forEach((g,i)=>g.visible=i===w);if(S.mkt){for(const e of FOES)e.b.forEach((c,i)=>c.q.visible=i===(amb.mixed?e.mix:w));for(const m of MARKS)m.c.forEach((c,i)=>c.visible=i===w);for(const s of shots)s.c.forEach((c,i)=>c.visible=i===s.kind)}
- damp.visible=w!==SENT;mark.visible=markOn&&w===SENT;rain.visible=rainOn&&w!==BARD;rain.material.color.set(w===SENT?0xa8c8ff:0xe4e2d4);
+ damp.visible=w!==SENT;mark.visible=markOn&&w===SENT;pour.visible=S.drive&&w===WATCH;rain.visible=rainOn&&w!==BARD&&!pour.visible;rain.material.color.set(w===SENT?0xa8c8ff:0xe4e2d4);
  breath.visible=breathOn&&w!==WATCH;breath.material=glow(w===SENT?HOT:0xff8a2f);breath.scale.x=breath.scale.z=w===SENT?.1:1;hemi.intensity=L.hi;
  const k=Math.max(0,Math.min(1,(58-P.p.x)/4))*(1-sideness),D0=DIM.set(L.dim);SEA[w].material.color.set(L.sea).lerp(D0,k);SEA[w].visible=k<.99;scene.fog.color.set(L.fog).lerp(D0,k);hemi.color.set(L.sky);hemi.groundColor.set(L.gnd);sun.color.set(L.sun);sun.intensity=L.si;bgU.a.value.set(L.top).lerp(D0,k);bgU.b.value.set(L.bot).lerp(D0,k);const old=w!==SENT,ind=Math.max(0,Math.min(1,(60-P.p.x)/6));U.uW.value=w;scene.fog.near=camD+(eyeN>.5?(S.drive?14:old?3:22):120);scene.fog.far=camD+(eyeN>.5?(S.drive?165:old?24+(1-ind)*66:130):900);
  if(!old){R.render(bg,bgCam);R.render(scene,cam);return}
@@ -1053,5 +1076,5 @@ const start=d=>{drawPanel();P.p.set(87.9,0,0);now=goal();sideness=1;      // the
  $('go').disabled=$('skip').disabled=$('ride').disabled=$('shop').disabled=false;$('go').textContent='Begin';if(d&&d.on&&d.un){const old=!d.v&&d.room===4;load(old?5:d.room,{far:!!d.far,mkt:!!d.mkt,deal:d.deal||0,debt:d.debt||0,marks:d.marks||0,view:d.view,world:d.world,step:d.step,key:d.key,un:{...d.un,iso:d.un.iso||d.key,fut:d.un.fut||d.room>3,blink:d.un.blink||old}});if(!old)P.p.fromArray(d.p);P.safe.copy(P.p);unstick()}requestAnimationFrame(frame)};
 window.claude?.hot?.snapshot?.(()=>({v:2,far:S.far,mkt:S.mkt,deal:S.deal,debt:S.debt,marks:S.marks,on:S.play,view:S.view,world:S.world,room:S.room,step:S.step,key:S.key,un:S.un,p:P.safe.toArray()}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
-window.__game={market:{amb,FOES,MARKS,shots,FOLK,enter:toMarket,armed},road:{get s(){return rs},set s(v){carded=true;place(v)},get o(){return ro},get falling(){return falling},get card(){return cineT},at:roadAt,TRAFFIC,GAPS,GATES,TUNNEL},R,get now(){return now},set zoom(z){Z=z},S,P,cam,head,D,J,E,R,load,GUARDS,lane,LANE,get turned(){return turned}};
+window.__game={market:{amb,FOES,MARKS,shots,FOLK,enter:toMarket,armed},road:{get s(){return rs},set s(v){carded=true;place(v)},get o(){return ro},get falling(){return falling},get card(){return cineT},get wiper(){return {a:wipeA,wet}},glass:glass.g,pour,at:roadAt,TRAFFIC,GAPS,GATES,TUNNEL},R,get now(){return now},set zoom(z){Z=z},S,P,cam,head,D,J,E,R,load,GUARDS,lane,LANE,get turned(){return turned}};
 }

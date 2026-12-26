@@ -29,6 +29,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #rec{position:fixed;top:72px;right:18px;font:700 17px/1.2 'VT323','Courier New',monospace;color:#e6ead2;text-align:right;text-shadow:2px 0 #0009;white-space:pre;pointer-events:none;display:none}.watch #rec.on{display:block}@media(max-width:620px){#rec{top:122px;font-size:15px}}
 #aim{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border:2px solid #fff;outline:1px solid #0008;border-radius:50%;pointer-events:none}
 .bar .new{background:var(--hot);color:#fff;animation:pulse .7s ease-in-out infinite alternate}
+#aim.hit{animation:hit .35s}@keyframes hit{from{transform:scale(3.2);border-color:#ffd257}}
 @keyframes pulse{to{box-shadow:0 0 0 7px #fff8}}
 #flash{position:fixed;inset:0;background:#b3202c;opacity:0;pointer-events:none}#flash.go2{animation:fl .5s}
 #cut{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#050507;opacity:0;pointer-events:none;transition:opacity .3s}#cut.on{opacity:1}#cut.long{transition-duration:1.8s}

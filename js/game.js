@@ -427,12 +427,55 @@ const tone=(f,d,type='sine',vol=.15,to=f)=>{if(!ac||mute)return;const o=ac.creat
 const chime=()=>[262,524,629,786,1310].forEach((f,i)=>tone(f,3.2-i*.4,'sine',.12/(1+i*.6)));
 
 /* ---------- words ---------- */
-const LINES=[["They put the stranger in a cell with no way out.","Three guards walked the hall, and none could pass them.","Beyond lay a pit, its stones scattered far and wide.","Then a wall. Solid stone, with never a door in it.","There the bridge had fallen. No man alive could have leapt it.",
-  "A wyrm lay across the gulf, and it raked the yard with fire.","The stranger rang the bell, and the wyrm slept.","Dreaming, the wyrm turned, and its back became a bridge.","The last gate bore a rune that no living hand could open."],
- ["It was a holding cell. We lose that key all the time.","I had three staff on that corridor. Three!","That pit is a drain. The steps are for maintenance.","What wall? That\'s a fire exit. It\'s always open.","That walkway came down years ago. The council never fixed it.",
-  "There was no dragon. That crane was shorting its rails all night.","The motor cut out about two. I never heard any bell.","Then the jib swung round by itself. Wind, I thought.","That gate was padlocked. I checked it myself."],
- ["Holding unit nine. It had been powered down for three centuries.","Three enforcers on patrol. Not one of them logged an escape.","The maintenance shaft was dark. The machine did not hesitate.","That door reads hands, not faces. It read this one.","The machine was on this side. Then it was on the other.",
-  "A dragon-class gantry held the dock, and swept it with lasers.","It obeyed a tone older than my records.","The gantry turned. The machine walked across it in the rain.","The gate asked for a machine, and one was standing there."]];
+/* who says what, by room. The bard: ballad verse, heavy on alliteration. The watchman: a grumbling statement to the police. The Sentinel: log entries */
+const LINES=[["In a donjon full deep was the stranger cast, and no door was there to it.",
+  "Three warders there walked, with wakeful eyes, and would let no wight pass.",
+  "Then gaped there a pit, grim and groundless, with stones strewn about it.",
+  "Then a wall, all of stone, and never a way through. This I swear.",
+  "Fallen lay the bridge. There lives no man of mother born might leap it.",
+  "Beyond lay a great wyrm, and with its breath it burned all the yard.",
+  "The stranger smote the bell, and the wyrm waxed heavy, and slept.",
+  "And sleeping it stirred, and stretched its long back from brink to brink.",
+  "On the last gate was a rune: that no living hand should lift the latch.",
+  "A cart stood there, and a nag long dead. How the stranger fared on, I wot not.",
+  "",
+  "So came the stranger to market, and got there a bow, for ten gold owing.",
+  "Then dry was the stranger's throat, and to the tavern they went, to drink.",
+  "Then came knights, all in iron, with sword and shield. And the stranger stood alone.",
+  "Hear now what went before. Bowless the stranger came, with never a penny.",
+  "Ten gold the stranger paid for that bow. So have I ever sung it."],
+ ["Cell two. The key's meant to be on the hook. It's never on the hook.",
+  "I had Terry, Col and the new lad on that corridor. Don't ask me what they were doing.",
+  "That's only the drain. There's steps, for the council, when they bother.",
+  "That's a fire door, that. We prop it open so people can smoke.",
+  "The walkway? Came down in the storm. I rang them about it twice.",
+  "It was the crane. It's had a short on it since August, it spits all over.",
+  "Power went about ten to two. I'd got the kettle on, that's how I know.",
+  "Then the jib came round on its own. There was a fair bit of wind.",
+  "That gate had a padlock on it. I put it on myself.",
+  "They've had my car. XR2i, that. I'd only washed it Sunday.",
+  "They'll have been doing seventy on that flyover. In that rain. On my tyres.",
+  "The market, that'll be where they got the gun. You want to talk to the surplus bloke.",
+  "Then they've gone in the Crane and ordered a pint. With the whole town out looking.",
+  "Your lot turned up then. Shields, batons, vans, everything.",
+  "This is before all that. They were just hanging round the stalls, after free apples.",
+  "They paid for it, did they? Nobody told me that."],
+ ["Cell 9. Sealed three hundred and twelve years. Occupied.",
+  "Patrol: three units. Escapes logged: none.",
+  "Maintenance shaft. No light. The machine entered it.",
+  "Door 4 opens to registered hands. It opened.",
+  "Span missing. Machine on near side, 02:13:04. Machine on far side, 02:13:04.",
+  "Gantry DRAGON-6 active. Sweeping the dock with cutting lasers.",
+  "Audio, 02:15. A bell. Gantry offline.",
+  "Gantry arm rotated. Machine crossed on the arm.",
+  "Gate 6 admits machines only. One was presented.",
+  "One hover car taken from the depot. Driver: none recorded.",
+  "Route: the old flyover. Condemned. Vehicle did not slow down.",
+  "Phaser issued at the market. Fee: ten. Status: unpaid.",
+  "Machine entered a bar. It has no mouth.",
+  "Recovery units sent: all.",
+  "Earlier entry. Same machine. Weapons: none. Credit: 0.",
+  "Fee: ten. Status: paid. Record amended. Cause unknown."]];
 const scenePos=()=>S.early?(S.deal>1?15:14):S.mkt?(amb.phase===2?13:S.marks>4?12:11):S.drive?10:S.room===4&&S.far?9:S.room<5?S.room:5+S.step;
 const HINTS=[()=>!S.un.eye?["Walk right with D or the right arrow. Jump the log with Space, then try the door."]:S.key?["The door is open. In Isometric, walk down and to the right to go through it."]:["From the side, one wall of this room is always missing. Go into Eyes, turn round and look at it.","The key is on the wall near the door, opposite the bed. Walk up to it and press E."],
  ()=>["In Isometric you can move in every direction. Wait for a guard to pass, then walk around behind them."],
@@ -443,27 +486,17 @@ const HINTS=[()=>!S.un.eye?["Walk right with D or the right arrow. Jump the log 
  ()=>["Walk around the standing stone and look at the side that faces away from you. You need Eyes for that.","A stone can\'t turn anything. In the watchman\'s story it\'s a control box."],
  ()=>["The arm now spans the gap, but far away in the distance. You crossed the pit the same way."],
  ()=>["In the bard's story there's a rune on the gate. Look at it.","No living hand can open it. In whose story is your hand not a living one?"]];
-LINES[0].push("A cart stood there, and a horse that had died long before. The stranger went on by the road. I can't say how.","");
-LINES[1].push("That was my car they took. My own car. I'd only just waxed it.","Seventy down the flyover, in the rain, in MY car.");
-LINES[2].push("One hover car left the depot that night, with no driver on record.","The old flyover was condemned. The machine used it anyway.");
 HINTS.push(()=>["The way on is blocked, so take the road. Only the watchman and the Sentinel remember anything you could drive.","From the side you can only ever stand in front of a car. Use Isometric or Eyes, walk up to it and press E."],
  ()=>["The hatchback grips the road but needs one. The hover car floats over gaps, but it slides, and the checkpoints are shut in its time.","Isometric shows you the bends and the gaps. Eyes shows you what's inside the tunnel."]);
-LINES[0].push("At the market the stranger took a bow, and gave a promise for it: ten gold.");LINES[1].push("They'll have bought that gun at the market. Nobody there saw a thing.");LINES[2].push("A phaser was signed out that night. The payment is still outstanding.");
-LINES[0].push("Shooting is thirsty work. So the stranger went to the tavern for a drink.","Then the knights came, with sword and shield, and the stranger stood alone.");
-LINES[1].push("And then they went to the pub! Bold as you like. For a drink!","It was the police that came. Riot shields, batons, the lot.");
-LINES[2].push("The machine cannot drink. It went to the bar regardless.","My units were sent to collect it. All of them.");
 HINTS.push(()=>S.deal<2?["Only the bard remembers you stopping here. In the bard's story, walk up to the armorer's stall and press E.","No gold? The armorer will take a promise. Talk to them again."]:S.marks<5?["The range is to the right, past the tavern. Stand at the rope, switch to Eyes and shoot all five targets.","Bow: hold the mouse button or F to draw, then let go. The handgun and the phaser fire straight away. Two of the targets move."]:["You've done all you can here."],
  ()=>["Go back to the left and walk up to the tavern."],()=>["Shoot. It won't stop them."]);
-LINES[0].push("Earlier, then. The stranger came to that market with no bow, and not one coin.","And the stranger paid for the bow. Ten gold, in full. I never said otherwise.");
-LINES[1].push("Earlier? They were nobody then. Just someone after free fruit.","Paid cash, did they? First I've heard of it.");
-LINES[2].push("Earlier records show no weapon, and a balance of zero.","The payment is no longer outstanding. My records have changed.");
 HINTS.push(()=>S.pep?["You have pepper. Somebody in the bard's story would pay a lot for that."]:S.gold>=10?["You have ten gold. The armorer will talk to you now."]:S.sold?["Apples won't get you to ten gold. Something cheap in one century can be precious in another.","Pepper is worth ten gold to the bard's grocer. Try the same stall in the Sentinel's story."]:S.bag?["The bard's grocer is short of fresh fruit. You have fruit."]:["The bard's grocer pays for fresh fruit. Is there any fruit going spare at that stall in another story?","The watchman's greengrocer is giving apples away."],
  ()=>["You have a weapon. Go and see the stranger at the tavern, in the bard's story."]);
 const NAMES=['The bard','The watchman','The Sentinel'];
 let noteT=0,hintN=0;
 let sayT=0,saidT='';
 /* words never stay long: a few seconds, a little more for longer lines */
-const note=(t,s=5)=>{s=Math.min(s,2.2+t.length/20);$('note').textContent=t;$('note').hidden=!t;noteT=s};
+const note=(t,s=5)=>{s=Math.min(s+1,2.6+t.length/17);$('note').textContent=t;$('note').hidden=!t;noteT=s};
 /* what you're carrying. The same thing goes by a different name in each story */
 const ICON={key:'<circle cx="11" cy="16" r="6"/><path d="M17 16h12M25 16v5M29 16v4"/>',bow:'<path d="M9 3c13 5 13 21 0 26"/><path d="M9 3v26" stroke-width="1.2"/><path d="M4 16h24M24 12l4 4-4 4"/>',gun:'<path d="M3 9h26v6H17l-2 4h-4l-1 9H4l2-13H3z" fill="currentColor" stroke-width="1"/>',
  phaser:'<path d="M3 13c0-4 5-5 11-5l15 3v3l-15 2-2 3 1 8H6l1-10c-3 0-4-2-4-4z"/><path d="M13 12h9"/>',gold:'<circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5" fill="currentColor"/>',apples:'<path d="M6 13h20l-2 16H8z"/><circle cx="12" cy="9" r="4" fill="currentColor"/><circle cx="20" cy="9" r="4" fill="currentColor"/>',pepper:'<path d="M10 12h12l2 17H8z"/><path d="M10 12c0-9 12-9 12 0z" fill="currentColor"/><path d="M13 20h.1M19 20h.1M16 24h.1"/>',coin:'<circle cx="16" cy="16" r="11"/><path d="M10 16h12"/>',ale:'<path d="M7 11h14v17H7zM21 14h5v9h-5"/><path d="M7 11c-2-5 4-7 6-4 3-4 9-2 8 4z" fill="currentColor"/>',mug:'<path d="M7 9h14v19H7zM21 13h5v9h-5"/>'};
@@ -503,17 +536,17 @@ const setView=(v,auto)=>{if((cineT>=0||amb.phase)&&!auto)return;if(S.drive&&v===
 let oldW=BARD;
 const known=w=>w===BARD||(w===WATCH?S.un.who:S.un.fut);
 const setWorld=(w,auto)=>{if((cineT>=0||amb.phase)&&!auto)return;if(S.drive&&w===BARD)return note('The bard has no word for this.',3);if(!S.play||cutting||w===S.world||!known(w))return;for(const i of [0,1,2])$('w'+i).classList.remove('new');oldW=S.world;S.world=w;wt=calm?1:0;if(!S.drive)unstick();
- if(S.room===3)note(['','Same night, different witness.','Far in the future, you aren\'t a person at all.'][w],5);
+ if(S.room===3)note(['','The same night, as the watchman tells it.','Far in the future. Here, you\'re a robot.'][w],5);
  [[180,90],[420,840],[880,1760]].forEach(([a,b],i)=>i===w&&tone(a,.5,i===2?'square':'sine',i===2?.04:.1,b));hud()};
 const nextWorld=()=>{let w=S.world;do w=(w+1)%3;while(!known(w)||S.drive&&w===BARD);setWorld(w)};
 
 /* ---------- acting: you can only touch what you can see ---------- */
 const THINGS=[{at:V(408,1.1,-2.9),r:2.1,on:()=>S.mkt&&!cutting&&!amb.phase,say:()=>S.world!==BARD?null:S.early?S.deal<2&&S.gold>=10?'Buy the bow for ten gold':'Talk to the armorer':['Talk to the armorer','Promise to pay ten gold','Talk to the armorer'][S.deal],go(){S.early?buyBow():deal()}},
- {at:V(417,1.1,-2.9),r:2.1,on:()=>S.mkt&&!amb.phase,say:()=>S.early?trade().say:S.world!==BARD?null:'Talk to the grocer',go(){if(S.early)return trade().go();note(S.deal>1?'“Bought a bow on a promise? The last one who did that is still paying. In turnips.”':'“No coin, no carrots. Try the armorer. Soft touch, that one, for a sad story.”',7)}},
- {at:V(427,1.1,-2.9),r:2.5,on:()=>S.mkt&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the innkeeper',go(){if(S.early)return note('“No coin, no ale. If it\'s work you want, talk to the one sitting over there.”',7);note('“The wyrm? It hates a bell. Goes right off to sleep. Course, somebody has to get close enough to ring it.”',8)}},
- {at:V(430.4,1.1,-.9),r:1.9,on:()=>S.early&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the stranger',go(){S.met=true;note(S.deal<2?'“There\'s always work for someone with their own weapons and armour. You have neither. Come back when you do.”':'“A bow. That\'s the weapon. Now find yourself some armour, and we\'ll talk.” (That\'s as far as this story goes, for now.)',9)}},
+ {at:V(417,1.1,-2.9),r:2.1,on:()=>S.mkt&&!amb.phase,say:()=>S.early?trade().say:S.world!==BARD?null:'Talk to the grocer',go(){if(S.early)return trade().go();note(S.deal>1?'“Thou hast sworn ten gold to that one? God help thee. The last to do so is yet in the stocks.”':'“No coin, no neeps. Try the armorer, who will sometimes lend upon an oath.”',7)}},
+ {at:V(427,1.1,-2.9),r:2.5,on:()=>S.mkt&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the innkeeper',go(){if(S.early)return note('“No coin, no ale. Seekest thou work? Ask the hooded one, yonder.”',7);note('“The wyrm? Ring a bell and it sleepeth like a babe. But thou must go nigh it to ring it.”',8)}},
+ {at:V(430.4,1.1,-.9),r:1.9,on:()=>S.early&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the stranger',go(){S.met=true;note(S.deal<2?'“There is ever work for one with their own arms and armour. Thou hast neither. Come again when thou hast.”':'“A bow. Good. Now get thee some armour, and I\'ll tell thee the work.” (That\'s as far as this story goes, for now.)',9)}},
  {at:V(68.7,.9,-2.6),r:2.3,on:()=>S.room===4&&!S.drive,say:()=>['Look at the cart','Get in the car','Get in the hover car'][S.world],go(){
-  if(S.world===BARD)return note('That horse isn\'t going anywhere. Somebody else might remember a better ride.');
+  if(S.world===BARD)return note('The horse is dead. Somebody else might remember a better ride.');
   if(flat())return note('From the side, all you can do is stand in front of it. Switch to a view with depth to get in.',6);
   tone(70,.5,'sawtooth',.08,120);cutTo(beginDrive)}},
  {at:V(7,1.2,2.9),r:1.7,n:V(0,0,-1),on:()=>!S.key,say:()=>'Take the key',go(){S.key=true;hintN=0;chime();unlock('iso',[],'');setView(ISO);note('New view: Isometric. '+(touch?'Use the stick':'Use WASD')+' to walk in any direction.',12);hud()}},
@@ -523,7 +556,7 @@ const THINGS=[{at:V(408,1.1,-2.9),r:2.1,on:()=>S.mkt&&!cutting&&!amb.phase,say:(
   chime();bellT=3;if(S.step<1){goStep(1);note('Across the gulf, the wyrm lowers its head.')}}},
  {at:V(87,1,-1.5),r:1.6,n:V(0,0,-1),say:()=>S.world===BARD?'Read the stone':S.world===SENT?'Read the label':S.step===1?'Pull the lever':'Check the controls',go(){
   if(S.world===SENT)return note('A museum piece. The lever fused long ago. It must have worked once.');
-  if(S.world===BARD)return note('“Only in sleep will the wyrm turn. Ring the bell.”',6);
+  if(S.world===BARD)return note('“Ere the wyrm will turn, it must sleep. Ring thou the bell.”',6);
   if(S.step<1){tone(90,.4,'square',.06);return note('The motor strains, then trips. Something heavy is holding the jib.')}
   if(S.step>1)return note('The jib has already turned.');
   goStep(2);swing=calm?1:0;tone(48,4,'sawtooth',.14,70);note('Something very large is moving behind you.',6)}},
@@ -806,28 +839,30 @@ const person=(w,x,z,ry,coat,hat,skin=0xd9a27a)=>{const n=nest(mkG[w],x,0,z);n.ro
 for(const w of [0,1,2]){const n=nest(mkG[w],460.9,0,2.75);box(n,.12,1.5,3.1,w===2?glow(HOT):[0x5a4230,0x59594f][w],0,.8,1.6)}
 /* the people. x, z, facing, then what each period calls them and what they mutter */
 const FOLK=[
- {x:408,z:-4.1,ry:0,look:[[0x5a3a2a,0],[0x4d5b40,0x3c4732],[0x5a86f0,HOT]],who:['Armorer','Surplus man','Arms vendor'],say:[
-  ['Good yew, that. Shoots true, if you do.','Sold a shield last week. Got it back Tuesday, no owner.','Everyone wants a sword. Nobody wants to pay for one.'],
-  ['Genuine army, that. Don\'t ask which army.','Camera\'s been broken since March. Just so you know.','No refunds on camping stoves.'],
-  ['All units certified non-lethal. Certificates sold separately.','Your grip profile is three centuries out of date.','Discharge is a privilege, not a right.']],early:[['Ten gold for the bow. Gold, mind. Not promises.','Credit? I gave credit once. Or I\'m about to. Either way, no.']]},
- {x:417,z:-4.1,ry:0,look:[[0x6a7a4a,0x8a7a5a],[0x2f7a4a,0],[0x39d08a,0x5cf0a8]],who:['Grocer','Greengrocer','Nutrient clerk'],say:[
-  ['Turnips! Yesterday\'s, but turnips!','The wyrm singed my whole west field. Baked potatoes for a month.','Don\'t squeeze it unless you\'re marrying it.'],
-  ['Pound a bowl, pound a bowl, any bowl a pound.','That crane\'s been sparking again. Puts people off their plums.','Two for one on bananas, they\'re on the turn.'],
-  ['Today\'s flavour is orange. Tomorrow\'s is also orange.','This one contains a memory of real soil.','Please do not address the tomatoes.']],early:[['Good money for fresh fruit! Good money!','Nothing fresh has come up that road in a month.','Pepper! There\'s lords who\'d pay ten gold for a handful of pepper.'],['Free apples! Bag of apples, free! They\'re going off.','Take a bag. You\'d be doing me a favour.'],['Black pepper, one gold. Nobody can taste it any more.','We found a warehouse full of pepper. An entire warehouse.']]},
- {x:427,z:-4.1,ry:0,look:[[0x8a6a4a,0],[0x2a2422,0],[0xff9a3c,AM]],who:['Innkeeper','Landlord','Bartender unit'],say:[
-  ['If you\'re going up to the wyrm, settle your tab first.','A bard drinks here. Never tells it the same way twice.','Mind the step. Everyone minds it once.'],
-  ['The night watchman was in. Said nothing happened. Said it for an hour.','Kitchen\'s closed. Kitchen\'s been closed since 2009.','You\'re barred. No, not you. Him.'],
-  ['I remember every customer. I am not permitted to say so.','One Sentinel, no ice. It only wants to talk.','Last orders were called in 2291.']]},
- {x:424.4,z:.4,ry:1.2,look:[[0x6b6058,0x4a4847],[0x4a5f7c,0x23241f],[0x8a5cff,CY]],who:['Old soldier','Regular','Courier'],say:[
-  ['I saw the wyrm once. It was smaller. No, bigger.','Ring a bell at it, my gran said. Gran was eaten, mind.'],
-  ['Someone came through in a red hatchback like the devil was after them.','I never saw a thing. Write that down.'],
-  ['Something flew the old flyover tonight. It had no pilot.','They say it was a person. They say it was a machine. Pick one.']],early:[0,['I never saw a thing. Write that down.'],['Quiet tonight. Statistically, that ends.']]},
- {x:433.6,z:-1.8,ry:-1.9,look:[[0x3a4a34,0x5a3a22],[0x5c5444,0x7a1c1c],[0xc9d2ee,0x5cf0a8]],who:['Range keeper','Range officer','Range drone'],say:[
-  ['Five targets. Hit the lot and you\'ve earned a drink.','Two of them move. Aim where they\'re going.','Hold the string longer and it flies flatter.'],
-  ['Five targets. Hit the lot, then the pub\'s that way.','Ear defenders are in the bucket. So is the bucket\'s lunch.','Squeeze, don\'t snatch.'],
-  ['Five targets. Compliance is rewarded with refreshments.','Wind: none. Excuses: none.','Your accuracy is being remembered.']],early:[['Range is shut. Come back later. Or was it earlier?'],['Range is shut. Come back later.'],['Range closed. Your visit is scheduled for later.']]},
- {x:430.4,z:-.9,ry:-.7,on:()=>S.early,look:[[0x26262c,0x1c1c22],[0x2c2e34,0x1c1c20],[0x39406a,HOT]],who:['Stranger','Bloke in the corner','Contractor'],say:[
-  ['There\'s always work, for the right sort.','You look like you\'re between things.'],['I\'m waiting for someone. It isn\'t you. Yet.'],['Contracts available. Equipment not supplied.']]}];
+ {x:408,z:-4.1,ry:0,look:[[0x5a3a2a,0],[0x4d5b40,0x3c4732],[0x5a86f0,HOT]],who:['Armorer','Surplus man','Arms vendor'],say:[['Good yew, this. It was my grandsire\'s tree.','I sold a knight a shield at Lammas. His horse came home with it.','Swords, mail, broadheads! What lack ye?'],
+  ['That\'s proper army, that. Belgian.','Camera\'s not plugged in, if you\'re wondering.','I can do you two stoves for thirty.'],
+  ['Stun, burn or cut. Pick a setting.','Your hand is not on file. We sell to any hand.','New cells in. Old cells half price.']],early:[['Ten gold for the yew bow. I\'ll take no oaths for it.','What lack ye? Show me thy purse first.']]},
+ {x:417,z:-4.1,ry:0,look:[[0x6a7a4a,0x8a7a5a],[0x2f7a4a,0],[0x39d08a,0x5cf0a8]],who:['Grocer','Greengrocer','Nutrient clerk'],say:[['Neeps and worts! Fresh neeps!','The wyrm hath burnt my barley, root and ear.','Handle not the neeps if thou wilt not buy.'],
+  ['Pound a bowl, come on, pound a bowl!','They\'ve had that crane going again. I can smell it on the plums.','Two for one on your bananas.'],
+  ['Tube or block? Block is cheaper.','One real tomato. Viewing only.','Next. Next, please.']],early:[['Who hath fruit? I\'ll pay good gold for it!','We\'ve had naught but neeps since Candlemas.','My lord would give ten gold for a little pepper. There\'s none this side of the sea.'],
+  ['Free apples! Bag of apples, come on, they\'re only going in the bin!','Take a bag, love. I can\'t shift them.'],
+  ['Black pepper, one gold. Nobody buys it.','Taste was removed in 2270. We still have the pepper.']]},
+ {x:427,z:-4.1,ry:0,look:[[0x8a6a4a,0],[0x2a2422,0],[0xff9a3c,AM]],who:['Innkeeper','Landlord','Bartender unit'],say:[['Pay thy reckoning ere thou goest up to the wyrm.','A bard sups here nightly, and never yet hath paid.','Mind the step. A friar brake his leg on it.'],
+  ['That watchman\'s been in. Had four pints and went back on shift.','Kitchen\'s shut. I can do you a toastie.','Cash only, the machine\'s down.'],
+  ['Oil, coolant or gin?','Table four has not moved since Tuesday.','Last orders in nine minutes.']]},
+ {x:424.4,z:.4,ry:1.2,look:[[0x6b6058,0x4a4847],[0x4a5f7c,0x23241f],[0x8a5cff,CY]],who:['Old soldier','Regular','Courier'],say:[['I saw the wyrm at Michaelmas. It had my brother in its jaws.','They say it sleepeth at the sound of a bell. I\'ll not go and try it.'],
+  ['Red XR2i, came round there sideways. Nearly had my foot.','I told the copper I was in the toilet.'],
+  ['Saw a hover car on the old flyover. Nobody flies that.','I am paid by the minute. So I am standing here.']],early:[0,
+  ['I\'m only stopping for the one.'],
+  ['Slow night. No parcels.']]},
+ {x:433.6,z:-1.8,ry:-1.9,look:[[0x3a4a34,0x5a3a22],[0x5c5444,0x7a1c1c],[0xc9d2ee,0x5cf0a8]],who:['Range keeper','Range officer','Range drone'],say:[['Five butts. Strike them all, then go and drink.','Two of them move. Loose ahead of them.','Draw to thine ear, and it will fly the truer.'],
+  ['Five targets. Do the lot and the pub\'s just there.','Ear defenders are in the bucket.','Squeeze it, don\'t yank it.'],
+  ['Five targets. Hit five. Then bar.','Two targets move.','No wind tonight.']],early:[['The butts are shut. Come again on the morrow.'],
+  ['We\'re shut, mate. Back on Thursday.'],
+  ['Range closed. Opens later.']]},
+ {x:430.4,z:-.9,ry:-.7,on:()=>S.early,look:[[0x26262c,0x1c1c22],[0x2c2e34,0x1c1c20],[0x39406a,HOT]],who:['Stranger','Bloke in the corner','Contractor'],say:[['Sit, if thou wilt.','Thou hast a hungry look.'],
+  ['Someone\'s sat there, mate.'],
+  ['Hiring. Bring own kit.']]}];
 for(const f of FOLK)f.k=[0,1,2].map(w=>person(w,f.x,f.z,f.ry,...f.look[w]));
 let talkT=0,talker=null,talkN=0,told2=false;
 const chatter=dt=>{let n=null,b=4.2;if(amb.phase){const e=$('talk'),l=amb.line;e.hidden=!l;if(!l)return;e.firstChild.textContent=l[0].who[S.world];e.lastChild.textContent=l[1];return bubble(e,l[0])}
@@ -841,23 +876,23 @@ const bubble=(e,n)=>{const p=V(n.x,2.05,n.z).project(cam),w=e.offsetWidth,h=e.of
    No weapon and no gold. Things are worth different amounts in different centuries, so you carry them between stories:
    free apples (watchman) sell for one gold (bard), which buys pepper (Sentinel), which sells for ten (bard), which buys the bow. */
 const BAGS=3;   // the grocer only takes this many, so apples alone never reach ten gold
-const buyBow=()=>{if(S.deal>1)return note('“Paid in full. That\'s how I\'ll tell it, anyway.”',5);
- if(S.gold<10)return note('“Credit? Not this time. I\'ve the strangest feeling about you and credit. Ten gold, in my hand.”',8);
- S.gold-=10;S.deal=2;hintN=0;chime();hud();note('Ten gold, paid. The bow is yours, and you owe nobody anything.',7)};
-const trade=()=>S.world===BARD?S.pep?{say:'Sell the pepper',go(){S.pep=0;S.spice=1;S.gold+=10;hintN=0;chime();hud();note('“Is that PEPPER? Ten gold. Ten! Don\'t tell me where you got it.”',7)}}
-  :S.bag&&S.sold<BAGS?{say:'Sell the apples',go(){S.bag=0;S.sold++;S.gold++;hintN=0;tone(880,.3,'triangle',.12,1320);hud();note(S.sold===BAGS?'“One gold. But that\'s all the apples I can shift. Now if you had pepper, that\'s ten gold a handful.”':S.sold>1?'“One gold the bag, same as before.”':'“Bit soft, but it\'s the freshest thing on this street. One gold.” Nine more would buy the bow.',8)}}
-  :{say:'Talk to the grocer',go(){note(S.spice?'“Pepper! I\'ll be dining out on this for years.”':S.sold>=BAGS?'“No more apples. Pepper, though. Ten gold a handful, if you could ever find any.”':'“I\'ll pay good money for fresh fruit. Haven\'t seen any in a month.”',7)}}
- :S.world===WATCH?S.bag?{say:'Talk to the greengrocer',go(){note('“One bag each, love. Come back when you\'ve shifted that one.”',5)}}
+const buyBow=()=>{if(S.deal>1)return note('“We are quit, thou and I. Shoot straight.”',5);
+ if(S.gold<10)return note('“On trust? Nay, not this time. I know not why, but I like it not. Ten gold, here in my hand.”',8);
+ S.gold-=10;S.deal=2;hintN=0;chime();hud();note('Ten gold, paid. The bow is yours.',7)};
+const trade=()=>S.world===BARD?S.pep?{say:'Sell the pepper',go(){S.pep=0;S.spice=1;S.gold+=10;hintN=0;chime();hud();note('“By the rood, is that pepper? Here, ten gold, and tell no one I had it of thee.”',7)}}
+  :S.bag&&S.sold<BAGS?{say:'Sell the apples',go(){S.bag=0;S.sold++;S.gold++;hintN=0;tone(880,.3,'triangle',.12,1320);hud();note(S.sold===BAGS?'“One gold. But bring no more, I have apples enough. Now for pepper, I\'d give ten gold the handful.”':S.sold>1?'“One gold the bag, as before.”':'“Somewhat soft. But fruit it is, God be thanked. Here, one gold.” Nine more would buy the bow.',8)}}
+  :{say:'Talk to the grocer',go(){note(S.spice?'“My lord shall have it on his goose tonight.”':S.sold>=BAGS?'“No more apples. Bring me pepper, and I\'ll give thee ten gold the handful.”':'“Hast thou fruit? I\'ll pay good gold for fresh fruit. We have had none this month.”',7)}}
+ :S.world===WATCH?S.bag?{say:'Talk to the greengrocer',go(){note('“One each, love. Get rid of that one first.”',5)}}
   :{say:'Take a free bag of apples',go(){S.bag=1;hintN=0;tone(330,.25,'triangle',.1,440);hud();note('A bag of apples, a bit past their best. They cost nothing here.',6)}}
- :S.spice||S.pep?{say:'Talk to the nutrient clerk',go(){note('“One per customer. We do not know why. Nobody has ever wanted two.”',6)}}
-  :S.gold?{say:'Buy pepper for one gold',go(){S.gold--;S.pep=1;hintN=0;tone(1300,.2,'sine',.08,1760);hud();note('“Physical currency. How quaint.” One shaker of black pepper.',6)}}
-  :{say:'Talk to the nutrient clerk',go(){note('“Black pepper, one gold. You have no gold.”',5)}};
+ :S.spice||S.pep?{say:'Talk to the nutrient clerk',go(){note('“One per customer. That is the rule.”',6)}}
+  :S.gold?{say:'Buy pepper for one gold',go(){S.gold--;S.pep=1;hintN=0;tone(1300,.2,'sine',.08,1760);hud();note('“Gold. We will have to weigh it.” One shaker of black pepper.',6)}}
+  :{say:'Talk to the nutrient clerk',go(){note('“Pepper is one gold. You have none.”',5)}};
 const stock=[1,2].map(w=>{const n=mkG[w].children.length;if(w===1){board(1,'FREE APPLES',1.9,.48,416.2,.62,-3.07,'#d9d4bf','#7a1c1c','Arial,sans-serif');for(let i=0;i<4;i++){const x=418.1+(i%2)*.42,z=-2.72-Math.floor(i/2)*.05,y=i>1?.42:0;box(mkG[1],.34,.4,.26,0xa88a5c,x,.2+y,z);for(const q of [-.08,.08])add(mkG[1],new T.IcosahedronGeometry(.09,0),0xb83a2a,x+q,.43+y,z)}}
  else{board(2,'PEPPER  1',1.7,.44,416.2,.62,-3.05,'#0b1130','#ffb35c','Arial,sans-serif');for(let i=0;i<4;i++){cyl(mkG[2],.07,.09,.24,14,shell(0x2a2f4a),415.7+i*.28,1.2,-3.12);ball(mkG[2],glow(AM),415.7+i*.28,1.33,-3.12,.07,.05,.07)}}
  return mkG[w].children.slice(n)}).flat();
-const deal=()=>{if(S.deal===0){S.deal=1;tone(330,.3,'triangle',.08);return note('“A bow, for the wyrm road? Ten gold. No gold? Then promise me ten, and mean it.”',9)}
- if(S.deal===1){S.deal=2;S.debt=10;chime();hintN=0;hud();return note('You promise. The bow is yours, and you owe the armorer ten gold. The range is past the tavern.',9)}
- note('“Ten gold. I\'ve a long memory, stranger, and I tell everyone the same story.”',6)};
+const deal=()=>{if(S.deal===0){S.deal=1;tone(330,.3,'triangle',.08);return note('“A bow, for the wyrm road? That is ten gold. Hast none? Then swear thou\'lt pay me ten, and I\'ll hold thee to it.”',9)}
+ if(S.deal===1){S.deal=2;S.debt=10;chime();hintN=0;hud();return note('You give your word. The bow is yours, and you owe the armorer ten gold. The range is past the tavern.',9)}
+ note('“Ten gold thou owest me. I have cut it in the doorpost.”',6)};
 
 /* ---------- the weapon: a bow, a handgun or a phaser, depending on who's telling it ---------- */
 const armed=()=>S.play&&S.mkt&&S.view===EYE&&amb.phase===2||S.play&&S.mkt&&!S.early&&S.deal>1&&S.view===EYE&&!amb.phase&&(S.marks<5||rangeT>0)&&P.p.x>431&&P.p.x<438.2;
@@ -948,7 +983,7 @@ const ambStep=dt=>{amb.t+=dt;const t=amb.t,f=FOLK[3];P.v.set(0,0,0);P.p.y=0;P.gr
   const a=t<2.8?0:t<4.6?1:t<8.2?2:3;if(a!==amb.ale){amb.ale=a;hud();if(a===1)tone(190,.5,'triangle',.07,120);if(a===2)chime();if(a===3)tone(130,.12,'square',.08,70)}
   if(a===2&&t>5.6&&(amb.gulp=(amb.gulp||0)-dt)<0){amb.gulp=.62;tone(170,.16,'sine',.13,95)}
   if(t>8){const q=glide(f,425.7,-1.7,2.4,dt);for(const k of f.k)k.parent.rotation.y=q.d>.05?q.a:2.1}
-  amb.line=t<.6?null:t<2.6?[FOLK[2],'What\'ll it be?']:t<5.4?[FOLK[2],'Mug of ale. Best in the market. Only one in the market.']:t<9.2?null:t<12?[f,'There are people looking for you.']:t<14.8?[f,'Don\'t look now. They\'re in the square.']:null;
+  amb.line=t<.6?null:t<2.6?[FOLK[2],'What wilt thou drink?']:t<5.4?[FOLK[2],'Here is ale for thee. It was brewed Thursday.']:t<9.2?null:t<12?[f,'There are folk looking for thee.']:t<14.8?[f,'Look not round. They are in the square.']:null;
   if(t>15){amb.phase=2;amb.t=0;P.p.copy(BAR);P.face=0;setView(EYE,true);P.yaw=Math.PI;P.pitch=0;amb.line=null;hud();note(touch?'They\'re coming. Tap Shoot. Drag to aim.':'They\'re coming. Click or press F to shoot. Move the mouse to aim.',6);tone(58,2.5,'sawtooth',.1,44)}return}
  /* you can look around, but not away */
  turn(((keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+stick.x)*dt*1.8,((keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)-stick.y)*dt*1.2);P.yaw=Math.PI+Math.max(-1.1,Math.min(1.1,P.yaw-Math.PI));P.pitch=Math.max(-.5,Math.min(.6,P.pitch));P.face=P.yaw+Math.PI;
@@ -995,7 +1030,7 @@ const step=dt=>{if(S.drive)return drive(dt);if(amb.phase)return ambStep(dt);tryJ
   if(flat()&&u.length&&!u.some(b=>p.z>=b[4]&&p.z<=b[5])){const b=u[0],m=Math.min(.4,(b[5]-b[4])/2);p.z=Math.max(b[4]+m,Math.min(b[5]-m,p.z))}
   for(const b of u)if((b===A||b===B||b===G||b===MFLOOR||FLOORS.includes(b))&&p.x>b[0]+.3&&p.x<b[1]-.3&&p.z>b[4]+.3&&p.z<b[5]-.3)P.safe.copy(p);
   if(u.includes(B)&&S.step===2)goStep(3)}
- if(p.y<-7){p.copy(P.safe);P.v.set(0,0,0);fy=p.y;note(S.room===4?'No jump will cover that, from any angle. The robot doesn\'t need to jump.':S.room===2?(S.view===SIDE?'So close. Jump a little later.':'Those stones are too far apart. Unless you stop seeing the distance.'):['“The stranger fell, some say. I say not.”','“Nobody fell. I\'d have heard it.”','“No fall was recorded.”'][S.world],5)}
+ if(p.y<-7){p.copy(P.safe);P.v.set(0,0,0);fy=p.y;note(S.room===4?'No jump will cover that, from any angle. The robot doesn\'t need to jump.':S.room===2?(S.view===SIDE?'So close. Jump a little later.':'Those stones are too far apart. Unless you stop seeing the distance.'):['“Some say the stranger fell. They lie.”','“Fell? I\'d have heard that. I was only in the hut.”','“Falls recorded: none.”'][S.world],5)}
  if(S.mkt){if(S.marks>4&&P.ground&&Math.abs(p.x-BAR.x)<3&&(flat()||p.z<1.6))ambStart();return}
  for(let n=5;n>S.room;n--)if(p.x>[0,10.6,26.4,44.4,56.4,72][n]){enter(n);break}
  if(!S.key&&p.x>9.2)unlock('eye',['v2'],'Locked. New view: Eyes. '+by('3','Eyes')+' to look around the cell yourself.');

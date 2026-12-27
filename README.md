@@ -24,6 +24,17 @@ Open `index.html` in a browser to play. There is no build step. It needs a conne
 
 It's one world underneath: put the dragon to sleep and the crane's motor cuts out.
 
+## Voices
+
+| Who | How they speak |
+|---|---|
+| Bard | Ballad verse, alliterative: "Then gaped there a pit, grim and groundless" |
+| Medieval people | Thee and thou, saints' days, plain trades |
+| Watchman and present day | A grumbling statement to the police, and market traders. Names, days and small complaints, no punchlines |
+| Sentinel and far future | Log entries and clipped service talk |
+
+Anything the player needs as a clue stays in plain words, whoever says it.
+
 ## Rooms
 
 1. **Cell:** jump, then use Eyes to find the key. Taking it switches you to isometric.

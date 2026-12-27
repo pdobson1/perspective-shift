@@ -433,7 +433,7 @@ const LINES=[["They put the stranger in a cell with no way out.","Three guards w
   "There was no dragon. That crane was shorting its rails all night.","The motor cut out about two. I never heard any bell.","Then the jib swung round by itself. Wind, I thought.","That gate was padlocked. I checked it myself."],
  ["Holding unit nine. It had been powered down for three centuries.","Three enforcers on patrol. Not one of them logged an escape.","The maintenance shaft was dark. The machine did not hesitate.","That door reads hands, not faces. It read this one.","The machine was on this side. Then it was on the other.",
   "A dragon-class gantry held the dock, and swept it with lasers.","It obeyed a tone older than my records.","The gantry turned. The machine walked across it in the rain.","The gate asked for a machine, and one was standing there."]];
-const scenePos=()=>S.mkt?(amb.phase===2?13:S.marks>4?12:11):S.drive?10:S.room===4&&S.far?9:S.room<5?S.room:5+S.step;
+const scenePos=()=>S.early?(S.deal>1?15:14):S.mkt?(amb.phase===2?13:S.marks>4?12:11):S.drive?10:S.room===4&&S.far?9:S.room<5?S.room:5+S.step;
 const HINTS=[()=>!S.un.eye?["Walk right with D or the right arrow. Jump the log with Space, then try the door."]:S.key?["The door is open. In Isometric, walk down and to the right to go through it."]:["From the side, one wall of this room is always missing. Go into Eyes, turn round and look at it.","The key is on the wall near the door, opposite the bed. Walk up to it and press E."],
  ()=>["In Isometric you can move in every direction. Wait for a guard to pass, then walk around behind them."],
  ()=>["In Isometric these stones are too far apart to jump. What happens to that distance when you look from the side?"],
@@ -454,6 +454,11 @@ LINES[1].push("And then they went to the pub! Bold as you like. For a drink!","I
 LINES[2].push("The machine cannot drink. It went to the bar regardless.","My units were sent to collect it. All of them.");
 HINTS.push(()=>S.deal<2?["Only the bard remembers you stopping here. In the bard's story, walk up to the armorer's stall and press E.","No gold? The armorer will take a promise. Talk to them again."]:S.marks<5?["The range is to the right, past the tavern. Stand at the rope, switch to Eyes and shoot all five targets.","Bow: hold the mouse button or F to draw, then let go. The handgun and the phaser fire straight away. Two of the targets move."]:["You've done all you can here."],
  ()=>["Go back to the left and walk up to the tavern."],()=>["Shoot. It won't stop them."]);
+LINES[0].push("Earlier, then. The stranger came to that market with no bow, and not one coin.","And the stranger paid for the bow. Ten gold, in full. I never said otherwise.");
+LINES[1].push("Earlier? They were nobody then. Just someone after free fruit.","Paid cash, did they? First I've heard of it.");
+LINES[2].push("Earlier records show no weapon, and a balance of zero.","The payment is no longer outstanding. My records have changed.");
+HINTS.push(()=>S.pep?["You have pepper. Somebody in the bard's story would pay a lot for that."]:S.gold>=10?["You have ten gold. The armorer will talk to you now."]:S.sold?["Apples won't get you to ten gold. Something cheap in one century can be precious in another.","Pepper is worth ten gold to the bard's grocer. Try the same stall in the Sentinel's story."]:S.bag?["The bard's grocer is short of fresh fruit. You have fruit."]:["The bard's grocer pays for fresh fruit. Is there any fruit going spare at that stall in another story?","The watchman's greengrocer is giving apples away."],
+ ()=>["You have a weapon. Go and see the stranger at the tavern, in the bard's story."]);
 const NAMES=['The bard','The watchman','The Sentinel'];
 let noteT=0,hintN=0;
 let sayT=0,saidT='';
@@ -461,9 +466,9 @@ let sayT=0,saidT='';
 const note=(t,s=5)=>{s=Math.min(s,2.2+t.length/20);$('note').textContent=t;$('note').hidden=!t;noteT=s};
 /* what you're carrying. The same thing goes by a different name in each story */
 const ICON={key:'<circle cx="11" cy="16" r="6"/><path d="M17 16h12M25 16v5M29 16v4"/>',bow:'<path d="M9 3c13 5 13 21 0 26"/><path d="M9 3v26" stroke-width="1.2"/><path d="M4 16h24M24 12l4 4-4 4"/>',gun:'<path d="M3 9h26v6H17l-2 4h-4l-1 9H4l2-13H3z" fill="currentColor" stroke-width="1"/>',
- phaser:'<path d="M3 13c0-4 5-5 11-5l15 3v3l-15 2-2 3 1 8H6l1-10c-3 0-4-2-4-4z"/><path d="M13 12h9"/>',coin:'<circle cx="16" cy="16" r="11"/><path d="M10 16h12"/>',ale:'<path d="M7 11h14v17H7zM21 14h5v9h-5"/><path d="M7 11c-2-5 4-7 6-4 3-4 9-2 8 4z" fill="currentColor"/>',mug:'<path d="M7 9h14v19H7zM21 13h5v9h-5"/>'};
+ phaser:'<path d="M3 13c0-4 5-5 11-5l15 3v3l-15 2-2 3 1 8H6l1-10c-3 0-4-2-4-4z"/><path d="M13 12h9"/>',gold:'<circle cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="5" fill="currentColor"/>',apples:'<path d="M6 13h20l-2 16H8z"/><circle cx="12" cy="9" r="4" fill="currentColor"/><circle cx="20" cy="9" r="4" fill="currentColor"/>',pepper:'<path d="M10 12h12l2 17H8z"/><path d="M10 12c0-9 12-9 12 0z" fill="currentColor"/><path d="M13 20h.1M19 20h.1M16 24h.1"/>',coin:'<circle cx="16" cy="16" r="11"/><path d="M10 16h12"/>',ale:'<path d="M7 11h14v17H7zM21 14h5v9h-5"/><path d="M7 11c-2-5 4-7 6-4 3-4 9-2 8 4z" fill="currentColor"/>',mug:'<path d="M7 9h14v19H7zM21 13h5v9h-5"/>'};
 let packed='';
-const pack=()=>{const l=[];if(S.key&&S.room===0)l.push(['key','Key']);if(S.deal>1)l.push([['bow','gun','phaser'][S.world],['Bow','Handgun','Phaser'][S.world]]);if(S.debt)l.push(['coin','Owe '+S.debt]);if(amb.phase===1&&amb.ale>1)l.push(amb.ale===2?['ale','Ale']:['mug','Empty']);
+const pack=()=>{const l=[];if(S.key&&S.room===0)l.push(['key','Key']);if(S.deal>1)l.push([['bow','gun','phaser'][S.world],['Bow','Handgun','Phaser'][S.world]]);if(S.debt)l.push(['coin','Owe '+S.debt]);if(S.early){l.push(['gold','Gold '+S.gold]);if(S.bag)l.push(['apples','Apples']);if(S.pep)l.push(['pepper','Pepper'])}if(amb.phase===1&&amb.ale>1)l.push(amb.ale===2?['ale','Ale']:['mug','Empty']);
  const k=l.join('|');if(k===packed)return;const had=packed.split('|');packed=k;$('pack').hidden=!l.length;$('pack').innerHTML=l.map(i=>`<li class="${had.includes(i.join())?'':'got'}"><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[i[0]]}</svg>${i[1]}</li>`).join('')};
 const hud=()=>{document.documentElement.classList.toggle('watch',S.world===WATCH);document.documentElement.classList.toggle('sent',S.world===SENT);
  $('say').children[0].textContent=amb.mixed?'All three':NAMES[S.world];$('say').children[1].textContent='“'+(amb.mixed?'That\'s not how I remember it.':LINES[S.world][scenePos()])+'”';{const t=$('say').textContent;if(t!==saidT){saidT=t;sayT=2.5+t.length/22;$('say').classList.remove('gone')}}
@@ -503,9 +508,10 @@ const setWorld=(w,auto)=>{if((cineT>=0||amb.phase)&&!auto)return;if(S.drive&&w==
 const nextWorld=()=>{let w=S.world;do w=(w+1)%3;while(!known(w)||S.drive&&w===BARD);setWorld(w)};
 
 /* ---------- acting: you can only touch what you can see ---------- */
-const THINGS=[{at:V(408,1.1,-2.9),r:2.1,on:()=>S.mkt&&!cutting&&!amb.phase,say:()=>S.world!==BARD?null:['Talk to the armorer','Promise to pay ten gold','Talk to the armorer'][S.deal],go(){deal()}},
- {at:V(417,1.1,-2.9),r:2.1,on:()=>S.mkt&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the grocer',go(){note(S.deal>1?'“Bought a bow on a promise? The last one who did that is still paying. In turnips.”':'“No coin, no carrots. Try the armorer. Soft touch, that one, for a sad story.”',7)}},
- {at:V(427,1.1,-2.9),r:2.5,on:()=>S.mkt&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the innkeeper',go(){note('“The wyrm? It hates a bell. Goes right off to sleep. Course, somebody has to get close enough to ring it.”',8)}},
+const THINGS=[{at:V(408,1.1,-2.9),r:2.1,on:()=>S.mkt&&!cutting&&!amb.phase,say:()=>S.world!==BARD?null:S.early?S.deal<2&&S.gold>=10?'Buy the bow for ten gold':'Talk to the armorer':['Talk to the armorer','Promise to pay ten gold','Talk to the armorer'][S.deal],go(){S.early?buyBow():deal()}},
+ {at:V(417,1.1,-2.9),r:2.1,on:()=>S.mkt&&!amb.phase,say:()=>S.early?trade().say:S.world!==BARD?null:'Talk to the grocer',go(){if(S.early)return trade().go();note(S.deal>1?'“Bought a bow on a promise? The last one who did that is still paying. In turnips.”':'“No coin, no carrots. Try the armorer. Soft touch, that one, for a sad story.”',7)}},
+ {at:V(427,1.1,-2.9),r:2.5,on:()=>S.mkt&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the innkeeper',go(){if(S.early)return note('“No coin, no ale. If it\'s work you want, talk to the one sitting over there.”',7);note('“The wyrm? It hates a bell. Goes right off to sleep. Course, somebody has to get close enough to ring it.”',8)}},
+ {at:V(430.4,1.1,-.9),r:1.9,on:()=>S.early&&!amb.phase,say:()=>S.world!==BARD?null:'Talk to the stranger',go(){S.met=true;note(S.deal<2?'“There\'s always work for someone with their own weapons and armour. You have neither. Come back when you do.”':'“A bow. That\'s the weapon. Now find yourself some armour, and we\'ll talk.” (That\'s as far as this story goes, for now.)',9)}},
  {at:V(68.7,.9,-2.6),r:2.3,on:()=>S.room===4&&!S.drive,say:()=>['Look at the cart','Get in the car','Get in the hover car'][S.world],go(){
   if(S.world===BARD)return note('That horse isn\'t going anywhere. Somebody else might remember a better ride.');
   if(flat())return note('From the side, all you can do is stand in front of it. Switch to a view with depth to get in.',6);
@@ -527,7 +533,7 @@ const camPos=V();
 const look=()=>{near=null;let blind=false;for(const t of THINGS){const d=t.at.clone().sub(P.p);d.y-=P.p.y<t.at.y?Math.min(1,d.y):0;if(flat()||t.wide)d.z=0;if(d.length()>t.r||!t.say()||(t.on&&!t.on()))continue;
   const to=camPos.clone().sub(t.at).normalize();if(t.n&&t.n.dot(to)<.15){blind=true;continue}
   if(S.view===EYE&&to.negate().dot(V(0,0,-1).applyQuaternion(cam.quaternion))<.55)continue;near=t}
- const b=$('act');if(near){b.textContent=near.say()+' (E)';b.hidden=false}else b.hidden=true;
+ const b=$('act');if(near){b.textContent=near.say()+(touch?'':' (E)');b.hidden=false}else b.hidden=true;
  if(blind&&!near&&S.step<2&&S.view!==EYE&&S.room===5&&$('note').hidden)note('There\'s something on the far side. You can\'t touch what you can\'t see.',3)};
 const act=()=>{if(S.play&&near)near.go()};
 
@@ -803,11 +809,11 @@ const FOLK=[
  {x:408,z:-4.1,ry:0,look:[[0x5a3a2a,0],[0x4d5b40,0x3c4732],[0x5a86f0,HOT]],who:['Armorer','Surplus man','Arms vendor'],say:[
   ['Good yew, that. Shoots true, if you do.','Sold a shield last week. Got it back Tuesday, no owner.','Everyone wants a sword. Nobody wants to pay for one.'],
   ['Genuine army, that. Don\'t ask which army.','Camera\'s been broken since March. Just so you know.','No refunds on camping stoves.'],
-  ['All units certified non-lethal. Certificates sold separately.','Your grip profile is three centuries out of date.','Discharge is a privilege, not a right.']]},
+  ['All units certified non-lethal. Certificates sold separately.','Your grip profile is three centuries out of date.','Discharge is a privilege, not a right.']],early:[['Ten gold for the bow. Gold, mind. Not promises.','Credit? I gave credit once. Or I\'m about to. Either way, no.']]},
  {x:417,z:-4.1,ry:0,look:[[0x6a7a4a,0x8a7a5a],[0x2f7a4a,0],[0x39d08a,0x5cf0a8]],who:['Grocer','Greengrocer','Nutrient clerk'],say:[
   ['Turnips! Yesterday\'s, but turnips!','The wyrm singed my whole west field. Baked potatoes for a month.','Don\'t squeeze it unless you\'re marrying it.'],
   ['Pound a bowl, pound a bowl, any bowl a pound.','That crane\'s been sparking again. Puts people off their plums.','Two for one on bananas, they\'re on the turn.'],
-  ['Today\'s flavour is orange. Tomorrow\'s is also orange.','This one contains a memory of real soil.','Please do not address the tomatoes.']]},
+  ['Today\'s flavour is orange. Tomorrow\'s is also orange.','This one contains a memory of real soil.','Please do not address the tomatoes.']],early:[['Good money for fresh fruit! Good money!','Nothing fresh has come up that road in a month.','Pepper! There\'s lords who\'d pay ten gold for a handful of pepper.'],['Free apples! Bag of apples, free! They\'re going off.','Take a bag. You\'d be doing me a favour.'],['Black pepper, one gold. Nobody can taste it any more.','We found a warehouse full of pepper. An entire warehouse.']]},
  {x:427,z:-4.1,ry:0,look:[[0x8a6a4a,0],[0x2a2422,0],[0xff9a3c,AM]],who:['Innkeeper','Landlord','Bartender unit'],say:[
   ['If you\'re going up to the wyrm, settle your tab first.','A bard drinks here. Never tells it the same way twice.','Mind the step. Everyone minds it once.'],
   ['The night watchman was in. Said nothing happened. Said it for an hour.','Kitchen\'s closed. Kitchen\'s been closed since 2009.','You\'re barred. No, not you. Him.'],
@@ -815,26 +821,46 @@ const FOLK=[
  {x:424.4,z:.4,ry:1.2,look:[[0x6b6058,0x4a4847],[0x4a5f7c,0x23241f],[0x8a5cff,CY]],who:['Old soldier','Regular','Courier'],say:[
   ['I saw the wyrm once. It was smaller. No, bigger.','Ring a bell at it, my gran said. Gran was eaten, mind.'],
   ['Someone came through in a red hatchback like the devil was after them.','I never saw a thing. Write that down.'],
-  ['Something flew the old flyover tonight. It had no pilot.','They say it was a person. They say it was a machine. Pick one.']]},
+  ['Something flew the old flyover tonight. It had no pilot.','They say it was a person. They say it was a machine. Pick one.']],early:[0,['I never saw a thing. Write that down.'],['Quiet tonight. Statistically, that ends.']]},
  {x:433.6,z:-1.8,ry:-1.9,look:[[0x3a4a34,0x5a3a22],[0x5c5444,0x7a1c1c],[0xc9d2ee,0x5cf0a8]],who:['Range keeper','Range officer','Range drone'],say:[
   ['Five targets. Hit the lot and you\'ve earned a drink.','Two of them move. Aim where they\'re going.','Hold the string longer and it flies flatter.'],
   ['Five targets. Hit the lot, then the pub\'s that way.','Ear defenders are in the bucket. So is the bucket\'s lunch.','Squeeze, don\'t snatch.'],
-  ['Five targets. Compliance is rewarded with refreshments.','Wind: none. Excuses: none.','Your accuracy is being remembered.']]}];
+  ['Five targets. Compliance is rewarded with refreshments.','Wind: none. Excuses: none.','Your accuracy is being remembered.']],early:[['Range is shut. Come back later. Or was it earlier?'],['Range is shut. Come back later.'],['Range closed. Your visit is scheduled for later.']]},
+ {x:430.4,z:-.9,ry:-.7,on:()=>S.early,look:[[0x26262c,0x1c1c22],[0x2c2e34,0x1c1c20],[0x39406a,HOT]],who:['Stranger','Bloke in the corner','Contractor'],say:[
+  ['There\'s always work, for the right sort.','You look like you\'re between things.'],['I\'m waiting for someone. It isn\'t you. Yet.'],['Contracts available. Equipment not supplied.']]}];
 for(const f of FOLK)f.k=[0,1,2].map(w=>person(w,f.x,f.z,f.ry,...f.look[w]));
 let talkT=0,talker=null,talkN=0,told2=false;
 const chatter=dt=>{let n=null,b=4.2;if(amb.phase){const e=$('talk'),l=amb.line;e.hidden=!l;if(!l)return;e.firstChild.textContent=l[0].who[S.world];e.lastChild.textContent=l[1];return bubble(e,l[0])}
- if(S.play&&S.mkt&&!cutting)for(const f of FOLK){const d=Math.hypot(f.x-P.p.x,flat()?1:f.z-P.p.z);if(d<b){b=d;n=f}}
+ if(S.play&&S.mkt&&!cutting)for(const f of FOLK){if(f.on&&!f.on())continue;const d=Math.hypot(f.x-P.p.x,flat()?1:f.z-P.p.z);if(d<b){b=d;n=f}}
  if(n!==talker){talker=n;talkT=0;talkN=Math.floor(clock*3)%3}talkT+=dt;if(talkT>5.5){talkT=0;talkN++}const e=$('talk');if(!n){e.hidden=true;return}
- const l=n.say[S.world],t=l[talkN%l.length],p=V(n.x,2.05,n.z).project(cam);e.hidden=p.z>1||Math.abs(p.x)>1.1||talkT>4.8;if(e.hidden)return;if(e.lastChild.textContent!==t){e.firstChild.textContent=n.who[S.world];e.lastChild.textContent=t}
+ const l=S.early&&n.early&&n.early[S.world]||n.say[S.world],t=l[talkN%l.length],p=V(n.x,2.05,n.z).project(cam);e.hidden=p.z>1||Math.abs(p.x)>1.1||talkT>4.8;if(e.hidden)return;if(e.lastChild.textContent!==t){e.firstChild.textContent=n.who[S.world];e.lastChild.textContent=t}
  bubble(e,n);
- if(S.world!==BARD&&!told2&&b<3&&S.deal<2){told2=true;note('In this story you never stopped here, so nobody will deal with you. The bard remembers it differently.',7)}};
+ if(S.world!==BARD&&!S.early&&!told2&&b<3&&S.deal<2){told2=true;note('In this story you never stopped here, so nobody will deal with you. The bard remembers it differently.',7)}};
 const bubble=(e,n)=>{const p=V(n.x,2.05,n.z).project(cam),w=e.offsetWidth,h=e.offsetHeight;e.style.left=Math.max(10,Math.min(innerWidth-w-10,(p.x+1)/2*innerWidth-w/2))+'px';e.style.top=Math.max(innerWidth<=620?150:112,Math.min(innerHeight-h-170,(1-p.y)/2*innerHeight-h-6))+'px'};
+/* ---------- earlier ----------
+   No weapon and no gold. Things are worth different amounts in different centuries, so you carry them between stories:
+   free apples (watchman) sell for one gold (bard), which buys pepper (Sentinel), which sells for ten (bard), which buys the bow. */
+const BAGS=3;   // the grocer only takes this many, so apples alone never reach ten gold
+const buyBow=()=>{if(S.deal>1)return note('“Paid in full. That\'s how I\'ll tell it, anyway.”',5);
+ if(S.gold<10)return note('“Credit? Not this time. I\'ve the strangest feeling about you and credit. Ten gold, in my hand.”',8);
+ S.gold-=10;S.deal=2;hintN=0;chime();hud();note('Ten gold, paid. The bow is yours, and you owe nobody anything.',7)};
+const trade=()=>S.world===BARD?S.pep?{say:'Sell the pepper',go(){S.pep=0;S.spice=1;S.gold+=10;hintN=0;chime();hud();note('“Is that PEPPER? Ten gold. Ten! Don\'t tell me where you got it.”',7)}}
+  :S.bag&&S.sold<BAGS?{say:'Sell the apples',go(){S.bag=0;S.sold++;S.gold++;hintN=0;tone(880,.3,'triangle',.12,1320);hud();note(S.sold===BAGS?'“One gold. But that\'s all the apples I can shift. Now if you had pepper, that\'s ten gold a handful.”':S.sold>1?'“One gold the bag, same as before.”':'“Bit soft, but it\'s the freshest thing on this street. One gold.” Nine more would buy the bow.',8)}}
+  :{say:'Talk to the grocer',go(){note(S.spice?'“Pepper! I\'ll be dining out on this for years.”':S.sold>=BAGS?'“No more apples. Pepper, though. Ten gold a handful, if you could ever find any.”':'“I\'ll pay good money for fresh fruit. Haven\'t seen any in a month.”',7)}}
+ :S.world===WATCH?S.bag?{say:'Talk to the greengrocer',go(){note('“One bag each, love. Come back when you\'ve shifted that one.”',5)}}
+  :{say:'Take a free bag of apples',go(){S.bag=1;hintN=0;tone(330,.25,'triangle',.1,440);hud();note('A bag of apples, a bit past their best. They cost nothing here.',6)}}
+ :S.spice||S.pep?{say:'Talk to the nutrient clerk',go(){note('“One per customer. We do not know why. Nobody has ever wanted two.”',6)}}
+  :S.gold?{say:'Buy pepper for one gold',go(){S.gold--;S.pep=1;hintN=0;tone(1300,.2,'sine',.08,1760);hud();note('“Physical currency. How quaint.” One shaker of black pepper.',6)}}
+  :{say:'Talk to the nutrient clerk',go(){note('“Black pepper, one gold. You have no gold.”',5)}};
+const stock=[1,2].map(w=>{const n=mkG[w].children.length;if(w===1){board(1,'FREE APPLES',1.9,.48,416.2,.62,-3.07,'#d9d4bf','#7a1c1c','Arial,sans-serif');for(let i=0;i<4;i++){const x=418.1+(i%2)*.42,z=-2.72-Math.floor(i/2)*.05,y=i>1?.42:0;box(mkG[1],.34,.4,.26,0xa88a5c,x,.2+y,z);for(const q of [-.08,.08])add(mkG[1],new T.IcosahedronGeometry(.09,0),0xb83a2a,x+q,.43+y,z)}}
+ else{board(2,'PEPPER  1',1.7,.44,416.2,.62,-3.05,'#0b1130','#ffb35c','Arial,sans-serif');for(let i=0;i<4;i++){cyl(mkG[2],.07,.09,.24,14,shell(0x2a2f4a),415.7+i*.28,1.2,-3.12);ball(mkG[2],glow(AM),415.7+i*.28,1.33,-3.12,.07,.05,.07)}}
+ return mkG[w].children.slice(n)}).flat();
 const deal=()=>{if(S.deal===0){S.deal=1;tone(330,.3,'triangle',.08);return note('“A bow, for the wyrm road? Ten gold. No gold? Then promise me ten, and mean it.”',9)}
  if(S.deal===1){S.deal=2;S.debt=10;chime();hintN=0;hud();return note('You promise. The bow is yours, and you owe the armorer ten gold. The range is past the tavern.',9)}
  note('“Ten gold. I\'ve a long memory, stranger, and I tell everyone the same story.”',6)};
 
 /* ---------- the weapon: a bow, a handgun or a phaser, depending on who's telling it ---------- */
-const armed=()=>S.play&&S.mkt&&S.view===EYE&&amb.phase===2||S.play&&S.mkt&&S.deal>1&&S.view===EYE&&!amb.phase&&(S.marks<5||rangeT>0)&&P.p.x>431&&P.p.x<438.2;
+const armed=()=>S.play&&S.mkt&&S.view===EYE&&amb.phase===2||S.play&&S.mkt&&!S.early&&S.deal>1&&S.view===EYE&&!amb.phase&&(S.marks<5||rangeT>0)&&P.p.x>431&&P.p.x<438.2;
 const gunG=nest(scene,0,0,0),guns=[nest(gunG,.2,-.12,-.62),nest(gunG,.17,-.15,-.5),nest(gunG,.2,-.2,-.5)];let nock,cord,flash_;
 {const b=guns[0];b.rotation.z=-.3;const arc=add(b,new T.TorusGeometry(.42,.014,5,16,2.3),0x8a5a2e);arc.rotation.set(0,Math.PI/2,0);arc.rotation.order='YXZ';arc.rotation.set(0,Math.PI/2,-1.15);arc.position.z=.2;box(b,.04,.14,.05,0x3a2a1c,0,0,-.22);box(b,.08,.1,.09,0xd9a27a,.01,-.02,-.2);box(b,.09,.09,.34,0x5a4a34,.05,-.09,-.02,-.3);
  cord=new T.Line(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,.383,.03,0,0,.03,0,-.383,.03],3)),new T.LineBasicMaterial({color:0xe8e0cc}));cord.frustumCulled=false;b.add(cord);nock=nest(b,0,.03,.03);box(nock,.014,.014,.62,0xc9b27a,0,0,-.3);cone(nock,.02,.07,4,0xb8bcc0,0,0,-.64,-Math.PI/2);box(nock,.05,.004,.1,0xe8e0cc,0,0,-.03);box(nock,.08,.08,.08,0xd9a27a,.02,-.03,.03);
@@ -852,7 +878,7 @@ const strike=(m,p)=>{if(m.foe)return struck(m);if(m.down>0)return;m.down=1e9;  /
  note(S.marks>4?'All five!':S.marks+' of 5.',S.marks>4?10:3);if(S.marks>4){rangeT=1.5;hintN=0;chime()}}};
 /* where a straight path from a, along d, first meets a target or the bank */
 const trace=(a,d,max)=>{if(amb.phase===2)return traceFoes(a,d,max);let best=null;if(d.x>.001)for(const m of [...MARKS,null]){const x=m?m.n.position.x-.1:459.95,t=(x-a.x)/d.x;if(t<0||t>max||best&&t>best.t)continue;const p=a.clone().addScaledVector(d,t);if(m?m.down<=0&&Math.hypot(p.y-m.y,p.z-m.n.position.z)<(touch?.82:.72):p.y<4.4&&p.y>0&&p.z<2.4&&p.z>-6)best={t,p,m}}if(d.y<0){const t=-a.y/d.y;if(t<=max&&(!best||t<best.t))best={t,p:a.clone().addScaledVector(d,t),m:null}}return best};
-const fireDown=()=>{if(!armed()){if(S.play&&S.mkt&&S.deal>1&&S.marks<5&&S.view===EYE)note('Not in the market. The range is past the tavern.',3);return}if(shotCool>0)return;if(S.world===BARD){draw_=0;tone(90,.4,'triangle',.05,150);return}
+const fireDown=()=>{if(!armed()){if(S.play&&S.mkt&&S.deal>1&&S.marks<5&&S.view===EYE)note(S.early?'Not in the market.':'Not in the market. The range is past the tavern.',3);return}if(shotCool>0)return;if(S.world===BARD){draw_=0;tone(90,.4,'triangle',.05,150);return}
  const a=cam.position.clone(),d=V(0,0,-1).applyQuaternion(cam.quaternion),h=trace(a,d,80),s=shots[shotN++%shots.length];kick=1;if(h){s.kind=S.world;s.fly=false;s.life=8;s.n.position.copy(h.p).x-=.03;s.on=h.m;if(h.m){strike(h.m,h.p);if(h.m.foe)s.life=.12}}
  if(S.world===WATCH){shotCool=.12;tone(210,.2,'sawtooth',.22,38);tone(1400,.05,'square',.12,300)}else{shotCool=.18;beamA=1;const m=guns[2].localToWorld(V(0,.05,-.34)),e=h?h.p:a.addScaledVector(d,60),l=e.clone().sub(m);beam.position.copy(m).add(e).multiplyScalar(.5);beam.scale.y=l.length();beam.quaternion.setFromUnitVectors(V(0,1,0),l.normalize());tone(1900,.35,'sawtooth',.06,240);tone(900,.3,'sine',.09,1700)}};
 const fireUp=()=>{if(draw_<0)return;const pw=Math.min(1,.75+draw_*.5);draw_=-1;if(!armed()||S.world!==BARD)return;const s=shots[shotN++%shots.length];s.kind=0;s.fly=true;s.life=20;s.on=null;s.n.position.copy(cam.position).add(V(.06,-.05,-.4).applyQuaternion(cam.quaternion));s.v.copy(V(0,.015,-1).applyQuaternion(cam.quaternion)).multiplyScalar(60*pw);shotCool=.12;kick=.5;tone(160,.18,'triangle',.18,70);tone(600,.07,'square',.03,200)};
@@ -864,6 +890,9 @@ const marketFx=dt=>{for(const n of mkG)n.visible=S.mkt;chatter(dt);ambFx(dt);con
  for(const s of shots){s.life-=dt;s.n.visible=s.life>0&&!(s.on&&s.on.down>0);if(!s.fly||s.life<=0)continue;const d=s.v.clone().multiplyScalar(dt);const h=trace(s.n.position,d,1);if(h){s.fly=false;s.n.position.copy(h.p);s.on=h.m;if(h.m){strike(h.m,h.p);if(h.m.foe)s.life=.05}else tone(120,.1,'triangle',.06,60)}else{s.n.position.add(d);s.v.y-=5*dt}s.n.quaternion.setFromUnitVectors(V(0,0,1),s.v.clone().normalize())}
  if(a){gunG.position.copy(cam.position);gunG.quaternion.copy(cam.quaternion);const q=draw_<0?0:Math.min(1,draw_*1.6),b=guns[0],c=cord.geometry.attributes.position,z=.03+q*.3;c.setZ(1,z);c.needsUpdate=true;nock.position.z=z;nock.visible=shotCool<=.05;b.position.x=.2-q*.09;b.rotation.z=-.3+q*.12;
   for(const i of [1,2]){guns[i].position.z=-.5+kick*(i===1?.09:.04);guns[i].rotation.x=kick*(i===1?.3:.1)}flash_.visible=S.world===WATCH&&kick>.6}};
+const toEarlier=()=>{ambReset();Object.assign(S,{play:true,early:true,deal:0,debt:0,marks:0,gold:0,bag:0,sold:0,pep:0,spice:0});rangeT=0;for(const m of MARKS){m.hit=false;m.down=0}talker=null;$('hud').hidden=false;toMarket();note('No weapon, and no gold. Ask around.',6);cv.focus();
+ /* the word lingers over the market for a moment */
+ const e=$('tbc');e.hidden=false;e.classList.add('off');setTimeout(()=>{if(!amb.phase){e.hidden=true;e.classList.remove('off')}},1700)};
 const toMarket=()=>{S.drive=false;S.mkt=true;S.far=true;cine(false);release();S.world=oldW=BARD;S.view=ISO;wt=1;vt=1;P.p.set(403,0,1);P.v.set(0,0,0);P.safe.copy(P.p);P.face=Math.PI/2;P.yaw=-Math.PI/2;P.pitch=0;P.stun=.2;fy=0;now=goal();saidT='';hintN=0;hud();if(!calm){from={...now,H:now.H*2.1,ox:now.ox+9,oz:now.oz-5,q:now.q.clone()};vt=0;vdur=4.5}note('The armorer is the first stall along.',6)};
 
 /* ---------- the ambush ----------
@@ -911,7 +940,7 @@ const ambReset=()=>{amb.ale=0;amb.phase=0;amb.t=0;amb.march=0;amb.mixed=false;am
 const ambStart=()=>{release();stick.x=stick.y=0;amb.phase=1;amb.t=0;amb.ale=0;note('');document.documentElement.classList.add('amb');if(S.world!==BARD)setWorld(BARD,true);if(S.view!==ISO)setView(ISO,true);else if(!calm){from={...now,q:now.q.clone()};vt=0}vdur=2;P.stun=0;hud()};
 /* the picture tears into bands, each telling a different story, and settles on the next one */
 const tearTo=(w,mixed)=>{amb.tear=calm?0:.6;amb.roll=0;amb.mixed=mixed;S.world=oldW=w;wt=1;draw_=-1;hud();[1900,140,2600,70].forEach((f,i)=>tone(f,.12+i*.13,i%2?'sawtooth':'square',.07,f*(i%2?.5:.2)))};
-const toBe=()=>{amb.phase=3;amb.t=0;S.play=false;release();if(document.pointerLockElement)document.exitPointerLock();$('tbc').hidden=false;$('hud').hidden=true;$('aim').hidden=true;tone(1800,.12,'sawtooth',.2,60);tone(48,3.5,'sine',.3,30);setTimeout(()=>{if(amb.phase===3)$('more').focus()},50)};
+const toBe=()=>{amb.phase=3;amb.t=0;S.play=false;release();if(document.pointerLockElement)document.exitPointerLock();$('tbc').classList.remove('off');$('tbc').hidden=false;$('hud').hidden=true;$('talk').hidden=true;$('aim').hidden=true;tone(1800,.12,'sawtooth',.2,60);tone(48,3.5,'sine',.3,30);setTimeout(()=>{if(amb.phase===3)toEarlier()},4200)};
 const glide=(p,x,z,v,dt)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),m=Math.min(d,v*dt);if(d>.01){p.x+=dx/d*m;p.z+=dz/d*m}return {d,a:Math.atan2(dx,dz)}};
 const ambStep=dt=>{amb.t+=dt;const t=amb.t,f=FOLK[3];P.v.set(0,0,0);P.p.y=0;P.ground=true;
  if(amb.phase===1){const m=glide(P.p,BAR.x,BAR.z,3.4,dt);if(m.d>.05){P.face=m.a;P.v.set(Math.sin(m.a)*3,0,Math.cos(m.a)*3);walk+=dt*11}else P.face=t<9?Math.PI:-Math.PI/3;
@@ -937,7 +966,7 @@ const ambFx=dt=>{const on=amb.phase===2;mug.visible=amb.phase===1&&amb.ale>0;if(
  if(amb.phase===1&&amb.ale===2){const up=amb.t>5&&amb.t<7.9;cloth.forEach(c=>c.arm[1].rotation.x=up?-1.7:c.arm[1].rotation.x)}
  for(const n of ambG)n.visible=on;{const v=vt<.5?was:S.view;for(const n of sqG)n.visible=v!==SIDE}blues.forEach((b,i)=>b.material.opacity=.15+.45*Math.max(0,Math.sin(clock*4+i*Math.PI)));
  amb.tear=Math.max(0,amb.tear-dt);if(amb.tear>0&&(amb.roll-=dt)<=0){amb.roll=.12;amb.bands=[];let y=0,w=Math.floor(Math.random()*3);while(y<1){const h=.08+Math.random()*.24;w=(w+1+Math.floor(Math.random()*2))%3;amb.bands.push([y,Math.min(h,1-y),w]);y+=h}}
- for(const f of FOLK)for(const k of f.k){k.parent.position.x=f.x;k.parent.position.z=f.z}
+ for(const f of FOLK)for(const k of f.k){k.parent.position.x=f.x;k.parent.position.z=f.z;k.parent.visible=!f.on||f.on()}for(const m of stock)m.visible=!!S.early;
  for(const [i,e] of FOES.entries()){e.n.visible=on;if(!on)continue;const t=amb.t-ARRIVE,s=Math.sin(e.walk)*.5,lean=Math.min(1,e.stag*3);e.n.children.forEach(c=>c.rotation.x=-lean*.32);
   let r=-.5+Math.sin(e.walk*.5)*.12;if(!i&&t>0)r=t<WIND?-.5-2.2*Math.min(1,t/WIND*1.4):-2.7+2.3*Math.min(1,(t-WIND)/SWING);else if(amb.t>ARRIVE-3)r-=.7;
   for(const b of e.b){b.legs[0].rotation.x=s;b.legs[1].rotation.x=-s;b.arm.rotation.x=r;b.arm.rotation.y=!i&&t>WIND?.55*Math.min(1,(t-WIND)/SWING):0}}};
@@ -1064,17 +1093,17 @@ const frame=ms=>{let dt=Math.min(.1,(ms-last)/1000||0);last=ms;if(S.play){let r=
 /* ---------- start, restart, keep place across updates ---------- */
 const begin=()=>{$('intro').hidden=true;$('end').hidden=true;$('hud').hidden=false;S.play=true;hud();cv.focus()};
 /* put the player at the start of any room with what they would have by then */
-const load=(n,o={})=>{Object.assign(S,{view:n===1?ISO:SIDE,world:BARD,room:n,step:0,key:n>0,un:{eye:n>0,iso:n>0,who:n>3,fut:n>3,blink:n>4},won:false,drive:false,far:false,mkt:false,deal:0,debt:0,marks:0},o);P.p.set(START[n],0,0);if(S.step>1)P.p.x=88.5;P.safe.copy(P.p);P.v.set(0,0,0);P.face=Math.PI/2;P.stun=0;turned=S.step>1;swing=-1;hintN=0;fy=0;vt=1;wt=1;gt=0;saidT='';falling=false;cine(false);S.mkt||($('talk').hidden=true);rangeT=0;MARKS.forEach((m,i)=>{m.hit=i<S.marks;m.down=m.hit?1e9:0});talker=null;ambReset();sideness=S.view===SIDE?1:0;now=goal();document.querySelectorAll('.new').forEach(b=>b.classList.remove('new'));note('');drawPanel();begin()};
+const load=(n,o={})=>{Object.assign(S,{view:n===1?ISO:SIDE,world:BARD,room:n,step:0,key:n>0,un:{eye:n>0,iso:n>0,who:n>3,fut:n>3,blink:n>4},won:false,drive:false,far:false,mkt:false,deal:0,debt:0,marks:0,early:false,gold:0,bag:0,sold:0,pep:0,spice:0},o);P.p.set(START[n],0,0);if(S.step>1)P.p.x=88.5;P.safe.copy(P.p);P.v.set(0,0,0);P.face=Math.PI/2;P.stun=0;turned=S.step>1;swing=-1;hintN=0;fy=0;vt=1;wt=1;gt=0;saidT='';falling=false;cine(false);S.mkt||($('talk').hidden=true);rangeT=0;MARKS.forEach((m,i)=>{m.hit=i<S.marks;m.down=m.hit?1e9:0});talker=null;ambReset();sideness=S.view===SIDE?1:0;now=goal();document.querySelectorAll('.new').forEach(b=>b.classList.remove('new'));note('');drawPanel();begin()};
 const sound=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(_){}};
 $('go').addEventListener('click',()=>{sound();load(0);note(touch?'Move with the stick. Tap Jump to clear the log.':'Move with A and D. Jump the log with Space.',9)});
 $('skip').addEventListener('click',()=>{sound();load(5)});
 $('ride').addEventListener('click',()=>{sound();load(4,{world:WATCH,view:ISO,far:true,un:{eye:true,iso:true,who:true,fut:true,blink:true}});beginDrive()});
 $('shop').addEventListener('click',()=>{sound();load(4,{far:true,un:{eye:true,iso:true,who:true,fut:true,blink:true}});toMarket()});
-$('more').addEventListener('click',()=>load(0));
+$('early').addEventListener('click',()=>{sound();load(4,{far:true,un:{eye:true,iso:true,who:true,fut:true,blink:true}});toEarlier()});
 $('again').addEventListener('click',()=>load(0));
 const start=d=>{drawPanel();P.p.set(87.9,0,0);now=goal();sideness=1;      // the title is set in the yard
- $('go').disabled=$('skip').disabled=$('ride').disabled=$('shop').disabled=false;$('go').textContent='Begin';if(d&&d.on&&d.un){const old=!d.v&&d.room===4;load(old?5:d.room,{far:!!d.far,mkt:!!d.mkt,deal:d.deal||0,debt:d.debt||0,marks:d.marks||0,view:d.view,world:d.world,step:d.step,key:d.key,un:{...d.un,iso:d.un.iso||d.key,fut:d.un.fut||d.room>3,blink:d.un.blink||old}});if(!old)P.p.fromArray(d.p);P.safe.copy(P.p);unstick()}requestAnimationFrame(frame)};
-window.claude?.hot?.snapshot?.(()=>({v:2,far:S.far,mkt:S.mkt,deal:S.deal,debt:S.debt,marks:S.marks,on:S.play,view:S.view,world:S.world,room:S.room,step:S.step,key:S.key,un:S.un,p:P.safe.toArray()}));
+ $('go').disabled=$('skip').disabled=$('ride').disabled=$('shop').disabled=$('early').disabled=false;$('go').textContent='Begin';if(d&&d.on&&d.un){const old=!d.v&&d.room===4;load(old?5:d.room,{far:!!d.far,mkt:!!d.mkt,deal:d.deal||0,debt:d.debt||0,marks:d.marks||0,early:!!d.early,gold:d.gold||0,bag:d.bag||0,sold:d.sold||0,pep:d.pep||0,spice:d.spice||0,view:d.view,world:d.world,step:d.step,key:d.key,un:{...d.un,iso:d.un.iso||d.key,fut:d.un.fut||d.room>3,blink:d.un.blink||old}});if(!old)P.p.fromArray(d.p);P.safe.copy(P.p);unstick()}requestAnimationFrame(frame)};
+window.claude?.hot?.snapshot?.(()=>({v:2,far:S.far,mkt:S.mkt,deal:S.deal,debt:S.debt,marks:S.marks,early:S.early,gold:S.gold,bag:S.bag,sold:S.sold,pep:S.pep,spice:S.spice,on:S.play,view:S.view,world:S.world,room:S.room,step:S.step,key:S.key,un:S.un,p:P.safe.toArray()}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 window.__game={market:{amb,FOES,MARKS,shots,FOLK,enter:toMarket,armed},road:{get s(){return rs},set s(v){carded=true;place(v)},get o(){return ro},get falling(){return falling},get card(){return cineT},get wiper(){return {a:wipeA,wet}},glass:glass.g,pour,at:roadAt,TRAFFIC,GAPS,GATES,TUNNEL},R,get now(){return now},set zoom(z){Z=z},S,P,cam,head,D,J,E,R,load,GUARDS,lane,LANE,get turned(){return turned}};
 }

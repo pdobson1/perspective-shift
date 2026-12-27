@@ -113,8 +113,25 @@ async ambush(){const p=await mk('ambush',{width:760,height:480}),say=(c,s,e)=>co
  await t(2,12.5);q=await st();await p.screenshot({path:OUT+'/amb4.png'});say(q.w===2&&!q.mixed,'sentinel robots',q);
  await t(2,17);q=await st();await p.screenshot({path:OUT+'/amb5.png'});say(q.w===1&&q.mixed&&/All three.*not how I remember it/.test(q.say),'present day, with all three coming',q);
  for(let i=0;i<12;i++){await p.keyboard.press('f');await p.waitForTimeout(250)}await t(2,24.8);q=await st();say(q.z0<-.6,'they keep coming, however often you shoot',q);
- await t(2,25.8);await p.screenshot({path:OUT+'/amb6.png'});await p.waitForFunction(()=>!tbc.hidden,null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(400);say(await p.evaluate(()=>!tbc.hidden&&/^To be continued/.test(tbc.textContent)&&!__game.S.play),'cut to black, to be continued');
- await p.click('#more',{timeout:8000});await p.waitForTimeout(300);say(await p.evaluate(()=>tbc.hidden&&__game.S.play&&__game.S.room===0&&!__game.S.mkt&&__game.market.amb.phase===0),'start again works')},
+ await t(2,25.8);await p.screenshot({path:OUT+'/amb6.png'});await p.waitForFunction(()=>!tbc.hidden,null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(400);say(await p.evaluate(()=>!tbc.hidden&&tbc.textContent.trim()==='Earlier'&&!__game.S.play),'cut to black: Earlier');
+ await p.waitForFunction(()=>__game.S.early,null,{timeout:15000}).catch(()=>{});await p.waitForTimeout(2600);const e=await p.evaluate(()=>({hid:tbc.hidden,S:__game.S,ph:__game.market.amb.phase,pack:pack.textContent}));say(e.hid&&e.S.play&&e.S.mkt&&e.S.world===0&&e.S.view===1&&e.S.deal===0&&e.S.debt===0&&e.ph===0&&e.pack==='Gold 0','then the market again, with no weapon or gold',e)},
+async early(){const p=await mk('early',{width:760,height:480}),say=(c,s,e)=>console.log(c?'ok  ':'FAIL','early',s,c?'':JSON.stringify(e)),st=()=>p.evaluate(()=>({S:__game.S,note:note.textContent,act:act.hidden?'':act.textContent,pack:[...pack.children].map(l=>l.textContent).join(),talk:talk.hidden?'':talk.textContent}));
+ // go to a stall in somebody's story, and press E there if asked to
+ const go=async(w,x,z,e)=>{await p.evaluate(([w,x,z])=>{document.getElementById('w'+w).click();__game.P.p.set(x,0,z);__game.P.v.set(0,0,0)},[w,x,z]);await p.waitForTimeout(900);const a=(await st()).act;if(e){await p.keyboard.press('e');await p.waitForTimeout(150)}return {...await st(),was:a}},A=[408,-2.2],G=[417,-2.2],X=[430.4,.4];
+ await p.click('#early');await p.waitForTimeout(2300);let q=await st();say(q.pack==='Gold 0'&&!q.S.deal,'starts with nothing',q);
+ q=await go(0,...A,true);say(/Not this time/.test(q.note)&&q.S.deal===0,'no credit from the armorer',q);q=await go(0,...G,true);say(/good money for fresh fruit/.test(q.note)&&q.S.gold===0,'the grocer wants fruit',q);
+ q=await go(0,...X,true);await p.screenshot({path:OUT+'/early0.png'});say(/their own weapons and armour/.test(q.note),'the stranger has work',q);
+ q=await go(2,...G,true);say(q.S.pep===0,'no pepper without gold',q);
+ q=await go(1,...G,true);await p.screenshot({path:OUT+'/early1.png'});say(/free bag/.test(q.was)&&q.pack==='Gold 0,Apples','a free bag of apples, in the present',q);q=await go(1,...G,true);say(q.S.bag===1,'one bag at a time',q);
+ q=await go(0,...G,true);say(q.pack==='Gold 1','sold for one gold, in the bard\'s story',q);
+ // apples alone can't pay for it
+ for(let i=0;i<4;i++){await go(1,...G,true);q=await go(0,...G,true)}say(q.S.gold===3&&/Pepper/.test(q.note),'the grocer runs out of use for apples',q);q=await go(0,...A,true);say(q.S.deal===0,'three gold is not ten',q);
+ q=await go(2,...G,true);await p.screenshot({path:OUT+'/early2.png'});say(/Buy pepper/.test(q.was)&&q.S.gold===2&&q.S.pep===1,'pepper for one gold, in the future',q);
+ q=await go(0,...G,true);say(/Sell the pepper/.test(q.was)&&q.S.gold===12,'worth ten in the past',q);q=await go(0,...A,true);say(q.S.deal===2&&q.S.gold===2&&q.S.debt===0&&/^Bow/.test(q.pack),'the bow, paid for',q);
+ q=await go(0,...X,true);say(/find yourself some armour/.test(q.note),'the stranger wants armour too',q);
+ // the quick way, and nothing from later leaks in
+ await p.evaluate(()=>{__game.P.p.set(427,0,-1)});await p.waitForTimeout(500);say(await p.evaluate(()=>__game.market.amb.phase===0&&!__game.market.armed()),'no ambush this time');
+ await p.evaluate(()=>{__game.load(4,{far:true,un:{eye:true,iso:true,who:true,fut:true,blink:true}});__game.market.enter()});await p.waitForTimeout(300);q=await go(0,...X,false);say(!q.act&&!/Gold/.test(q.pack),'no stranger or gold the first time round',q)},
 async seen(){const p=await mk('seen');for(const [n,v,step,x] of [['side awake',0,0,78],['iso awake',1,0,82],['iso asleep',1,1,82],['side turned',0,2,89],['on its back',0,2,95]]){
  await p.evaluate(([v,step,x])=>{__game.load(5,{view:v,step});__game.P.p.set(x,0,x>91?-14:-3.3);__game.P.stun=99},[v,step,x]);await p.waitForTimeout(1500);
  const o=await p.evaluate(()=>{const g=__game,w=g.D.position.clone();g.D.getWorldPosition(w);const c=w.clone().project(g.cam),j=w.clone();g.J.getWorldPosition(j);return{x:w.x,z:w.z,jx:j.x,sx:c.x,sy:c.y}});

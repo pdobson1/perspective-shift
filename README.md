@@ -42,7 +42,7 @@ Anything the player needs as a clue stays in plain words, whoever says it.
 3. **Pit:** cross stones that only line up from the side.
 4. **Barriers:** each one exists only in some of the stories. Unlocks the watchman, then the Sentinel.
 5. **Broken bridge:** too wide to jump. Only the robot's Blink crosses it.
-6. **The road:** the opening credits. You drive a hot hatch (watchman) or a hover car (Sentinel) for a stretch, then the computer takes the wheel, the title comes up, and it drives you the rest of the way to the market. Add names to `CREDITS` in `js/game.js`; there's room for about ten. There is no side view here.
+6. **The road:** the opening credits. You drive a hot hatch (watchman) or a hover car (Sentinel) for a stretch, then the computer takes the wheel, the title comes up, and it drives you on. Out of the tunnel you're in the hover car, in first person, and the wheel is yours again for the last stretch. Add names to `CREDITS` in `js/game.js`; there's room for about six. There is no side view here.
 7. **Market:** an armorer, a grocer and a tavern. People chatter in all three periods, but only deal with you in the bard's. The armorer gives you a bow for a promise of ten gold. It's a handgun in the present and a phaser in the future. Hit five targets on the range, in Eyes, then go to the tavern.
 8. **Ambush:** locked in Eyes at the bar, as knights, then riot police, then robots close in, and then all of them at once. Cut to black: "Earlier".
 9. **Earlier:** the same market with no weapon, no gold and no credit. Things are worth different amounts in different centuries: take free apples (watchman), sell them for one gold (bard), buy pepper (Sentinel), sell it for ten (bard), buy the bow. The stranger at the tavern has work, once you have armour too.
@@ -83,4 +83,4 @@ npx playwright install chromium
 npm test
 ```
 
-A scripted player completes every room, and checks that the shortcuts stay shut. To run some rooms only: `npm test -- yard gap`. Rooms are `cell`, `guards`, `pit`, `breath`, `gap`, `road`, `drive`, `title`, `handling`, `rain`, `market`, `ambush`, `early`, `seen` and `yard`.
+A scripted player completes every room, and checks that the shortcuts stay shut. To run some rooms only: `npm test -- yard gap`. Rooms are `cell`, `guards`, `pit`, `breath`, `gap`, `road`, `drive`, `title`, `wheel`, `handling`, `rain`, `market`, `ambush`, `early`, `seen` and `yard`.
